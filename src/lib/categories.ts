@@ -1,8 +1,4 @@
-export interface QuickCategory {
-  id: string;
-  label: string;
-  tag: string;
-}
+import type { QuickCategory, VaultData } from '../types/diary';
 
 export const QUICK_CATEGORIES: QuickCategory[] = [
   { id: 'filme', label: 'Filme', tag: '[Filme]' },
@@ -21,6 +17,28 @@ function normalizeCategory(value: string): string {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase();
+}
+
+export function getActiveCategories(vault: VaultData): QuickCategory[] {
+  return vault.categories ?? QUICK_CATEGORIES;
+}
+
+export function createCategoryItem(
+  label: string,
+  existing: QuickCategory[],
+): QuickCategory | null {
+  const trimmed = label.trim().replace(/^\[|\]$/g, '').trim();
+  if (!trimmed) return null;
+
+  const norm = normalizeCategory(trimmed);
+  const duplicate = existing.some((c) => normalizeCategory(c.label) === norm);
+  if (duplicate) return null;
+
+  return {
+    id: crypto.randomUUID(),
+    label: trimmed,
+    tag: `[${trimmed}]`,
+  };
 }
 
 export function extractCategoryFromTopic(topicText: string): string | undefined {

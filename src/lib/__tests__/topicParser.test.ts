@@ -76,4 +76,10 @@ describe('topicParser', () => {
       { text: '!', kind: 'plain' },
     ]);
   });
+
+  it('preserves historical custom or removed category tags in parsed topics', () => {
+    const raw = '[Viagem Antiga] Passeio pela serra';
+    const topics = parseDayTopics('2026-12-16', raw, places, [], '2026-12-16T10:00:00Z');
+    expect(topics[0].category).toBe('Viagem Antiga');
+  });
 });

@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import type { DayEntry, DecryptedPhoto, Place, PlaceType, VaultData } from '../types/diary';
 import { addDaysIso, formatDatePtBr, getTodayIso } from '../lib/dateUtils';
-import { QUICK_CATEGORIES } from '../lib/categories';
+import { getActiveCategories } from '../lib/categories';
 import { tokenizeTextWithPlaces } from '../lib/topicParser';
 import { HistoryAndSearchModal } from './HistoryAndSearchModal';
 import {
@@ -128,6 +128,7 @@ export function DiaryEditor({
   const todayIso = getTodayIso();
 
   const phraseFreq = useMemo(() => buildPhraseFrequencyMap(vault.days), [vault.days]);
+  const activeCategories = useMemo(() => getActiveCategories(vault), [vault]);
   const sortedPlaces = useMemo(
     () =>
       Object.values(vault.places).sort((a, b) =>
@@ -409,7 +410,7 @@ export function DiaryEditor({
 
       {/* Quick Category Chips Bar */}
       <div className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-950 border-b border-slate-900 overflow-x-auto">
-        {QUICK_CATEGORIES.map((cat) => (
+        {activeCategories.map((cat) => (
           <button
             key={cat.id}
             type="button"
@@ -656,7 +657,7 @@ export function DiaryEditor({
                   <div className="space-y-1">
                     <span className="block text-[10px] text-slate-400">Categoria (opcional)</span>
                     <div className="flex items-center gap-1.5 overflow-x-auto">
-                      {QUICK_CATEGORIES.map((cat) => {
+                      {activeCategories.map((cat) => {
                         const active = item.category === cat.label;
                         return (
                           <button
@@ -739,7 +740,7 @@ export function DiaryEditor({
             />
             {renderPlaceTagPicker(editPhotoTag, setEditPhotoTag)}
             <div className="flex items-center gap-1.5 overflow-x-auto">
-              {QUICK_CATEGORIES.map((cat) => {
+              {activeCategories.map((cat) => {
                 const active = editPhotoCategory === cat.label;
                 return (
                   <button

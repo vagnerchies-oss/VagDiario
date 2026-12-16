@@ -46,10 +46,17 @@ export interface DayEntry {
   updatedAt: string;
 }
 
+export interface QuickCategory {
+  id: string;
+  label: string;
+  tag: string;
+}
+
 export interface VaultData {
   version: 1;
   days: Record<string, DayEntry>;
   places: Record<string, Place>;
+  categories?: QuickCategory[];
   lastBackupAt?: string;
   updatedAt: string;
 }

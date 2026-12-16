@@ -1,8 +1,9 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
-import { Download, KeyRound, Lock, Shield, Upload } from 'lucide-react';
-import type { VaultData } from '../types/diary';
+import { Download, KeyRound, Lock, Plus, Shield, Tag, Trash2, Upload } from 'lucide-react';
+import type { QuickCategory, VaultData } from '../types/diary';
 import { downloadTextFile } from '../lib/download';
 import { getTodayIso } from '../lib/dateUtils';
+import { getActiveCategories } from '../lib/categories';
 
 interface SettingsViewProps {
   vault: VaultData;
@@ -10,6 +11,8 @@ interface SettingsViewProps {
   onChangePassword: (currentPassword: string, newPassword: string) => Promise<boolean>;
   onExportBackup: (includePhotos: boolean) => Promise<string>;
   onImportBackup: (backupJson: string, password: string) => Promise<void>;
+  onAddCategory: (label: string) => boolean;
+  onRemoveCategory: (categoryId: string) => void;
 }
 
 export function SettingsView({
@@ -18,6 +21,8 @@ export function SettingsView({
   onChangePassword,
   onExportBackup,
   onImportBackup,
+  onAddCategory,
+  onRemoveCategory,
 }: SettingsViewProps) {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -29,6 +34,12 @@ export function SettingsView({
   const [backupMessage, setBackupMessage] = useState<string | null>(null);
   const [backupError, setBackupError] = useState<string | null>(null);
   const [includePhotosInBackup, setIncludePhotosInBackup] = useState(true);
+
+  const [newCategoryName, setNewCategoryName] = useState('');
+  const [categoryError, setCategoryError] = useState<string | null>(null);
+  const [pendingDeleteCategory, setPendingDeleteCategory] = useState<QuickCategory | null>(null);
+
+  const activeCategories = getActiveCategories(vault);
 
   const dayCount = Object.keys(vault.days).length;
   const topicCount = Object.values(vault.days).reduce((sum, d) => sum + d.topics.length, 0);
@@ -220,6 +231,99 @@ export function SettingsView({
             Atualizar Senha
           </button>
         </form>
+      </section>
+
+      <section className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div>
+          <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
+            <Tag className="w-4 h-4 text-amber-400" />
+            Categorias Rápidas
+          </h2>
+          <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">
+            Adicione ou remova categorias dos atalhos. Categorias removidas continuam salvas como histórico nos tópicos e fotos anteriores.
+          </p>
+        </div>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            setCategoryError(null);
+            if (!newCategoryName.trim()) {
+              setCategoryError('Digite o nome da categoria.');
+              return;
+            }
+            const added = onAddCategory(newCategoryName);
+            if (!added) {
+              setCategoryError('Categoria já existe ou é inválida.');
+              return;
+            }
+            setNewCategoryName('');
+          }}
+          className="flex gap-2"
+        >
+          <input
+            type="text"
+            value={newCategoryName}
+            onChange={(e) => setNewCategoryName(e.target.value)}
+            placeholder="Nova categoria (ex.: Viagem)"
+            className="flex-1 rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
+          />
+          <button
+            type="submit"
+            className="flex items-center gap-1 px-3 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-semibold shrink-0"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Adicionar</span>
+          </button>
+        </form>
+
+        {categoryError && <p className="text-xs text-rose-400">{categoryError}</p>}
+
+        {pendingDeleteCategory && (
+          <div className="bg-rose-500/10 border border-rose-500/30 rounded-xl p-3 space-y-2">
+            <p className="text-xs text-rose-200 leading-relaxed">
+              Remover a categoria <strong>{pendingDeleteCategory.label}</strong> dos atalhos? Ela continuará salva como histórico nos tópicos e fotos onde já foi usada.
+            </p>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setPendingDeleteCategory(null)}
+                className="flex-1 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onRemoveCategory(pendingDeleteCategory.id);
+                  setPendingDeleteCategory(null);
+                }}
+                className="flex-1 py-1.5 rounded-lg bg-rose-500 text-white text-xs font-semibold"
+              >
+                Confirmar remoção
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="flex flex-wrap gap-1.5">
+          {activeCategories.map((cat) => (
+            <div
+              key={cat.id}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200"
+            >
+              <span>{cat.label}</span>
+              <button
+                type="button"
+                onClick={() => setPendingDeleteCategory(cat)}
+                aria-label={`Remover categoria ${cat.label}`}
+                className="text-slate-500 hover:text-rose-400"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ))}
+        </div>
       </section>
     </div>
   );

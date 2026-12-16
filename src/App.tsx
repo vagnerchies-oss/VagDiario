@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BookOpen, Lightbulb, MapPin, Shield } from 'lucide-react';
+import { BookOpen, Lightbulb, MapPin, Settings } from 'lucide-react';
 import type { DecryptedPhoto, Place, PlaceType, VaultData } from './types/diary';
 import { getTodayIso } from './lib/dateUtils';
+import { createCategoryItem, getActiveCategories } from './lib/categories';
 import { ensureCompletedPlaces, parseDayTopics } from './lib/topicParser';
 import { shouldShowBackupReminder } from './lib/diarySearch';
 import { compressImageFile } from './lib/imageCompression';
@@ -478,6 +479,37 @@ export function App() {
     return true;
   };
 
+  const handleAddCategory = (label: string): boolean => {
+    if (!vault) return false;
+    const current = getActiveCategories(vault);
+    const created = createCategoryItem(label, current);
+    if (!created) return false;
+
+    const nextVault: VaultData = {
+      ...vault,
+      categories: [...current, created],
+      updatedAt: new Date().toISOString(),
+    };
+    setVault(nextVault);
+    persistVault(nextVault);
+    return true;
+  };
+
+  const handleRemoveCategory = (categoryId: string) => {
+    if (!vault) return;
+    const current = getActiveCategories(vault);
+    const nextCategories = current.filter((c) => c.id !== categoryId);
+
+    // Note: existing topics and photos retain their saved category as history.
+    const nextVault: VaultData = {
+      ...vault,
+      categories: nextCategories,
+      updatedAt: new Date().toISOString(),
+    };
+    setVault(nextVault);
+    persistVault(nextVault);
+  };
+
   if (checkingVault) {
     return (
       <div className="min-h-screen bg-slate-950 text-slate-400 flex items-center justify-center text-sm">
@@ -553,6 +585,8 @@ export function App() {
             onChangePassword={handleChangePassword}
             onExportBackup={handleExportBackup}
             onImportBackup={handleRestoreBackup}
+            onAddCategory={handleAddCategory}
+            onRemoveCategory={handleRemoveCategory}
           />
         )}
       </main>
@@ -599,8 +633,8 @@ export function App() {
             activeTab === 'settings' ? 'text-amber-400' : 'text-slate-400'
           }`}
         >
-          <Shield className="w-4 h-4" />
-          <span>Segurança</span>
+          <Settings className="w-4 h-4" />
+          <span>Ajustes</span>
         </button>
       </nav>
 
