@@ -183,7 +183,7 @@ export function App() {
 
   const handleAttachPhotos = async (
     date: string,
-    items: Array<{ file: File; note?: string; tag?: string }>,
+    items: Array<{ file: File; note?: string; tag?: string; category?: string }>,
   ) => {
     if (!vault || !cryptoKey) return;
     const existingDay = vault.days[date];
@@ -209,6 +209,7 @@ export function App() {
           sizeBytes: compressed.sizeBytes,
           note: item.note?.trim() || undefined,
           tag: item.tag?.trim() || undefined,
+          category: item.category?.trim() || undefined,
           createdAt: nowIso,
         };
         await saveEncryptedPhoto(cryptoKey, photo);
@@ -241,7 +242,12 @@ export function App() {
     }
   };
 
-  const handleUpdatePhotoMeta = async (photoId: string, note: string, tag: string) => {
+  const handleUpdatePhotoMeta = async (
+    photoId: string,
+    note: string,
+    tag: string,
+    category: string,
+  ) => {
     if (!cryptoKey) return;
     const existing = dayPhotos.find((p) => p.id === photoId);
     if (!existing) return;
@@ -250,6 +256,7 @@ export function App() {
       ...existing,
       note: note.trim() || undefined,
       tag: tag.trim() || undefined,
+      category: category.trim() || undefined,
     };
     await saveEncryptedPhoto(cryptoKey, updated);
     setDayPhotos((prev) => prev.map((p) => (p.id === photoId ? updated : p)));

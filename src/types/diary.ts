@@ -33,6 +33,7 @@ export interface DecryptedPhoto {
   sizeBytes: number;
   note?: string;
   tag?: string;
+  category?: string;
   createdAt: string;
 }
 

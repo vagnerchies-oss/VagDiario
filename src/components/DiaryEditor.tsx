@@ -26,6 +26,7 @@ interface PendingPhotoItem {
   file: File;
   previewUrl: string;
   tag: string;
+  category: string;
   note: string;
 }
 
@@ -39,9 +40,14 @@ interface DiaryEditorProps {
   photos: DecryptedPhoto[];
   onAttachPhotos: (
     date: string,
-    items: Array<{ file: File; note?: string; tag?: string }>,
+    items: Array<{ file: File; note?: string; tag?: string; category?: string }>,
   ) => Promise<void>;
-  onUpdatePhotoMeta: (photoId: string, note: string, tag: string) => Promise<void>;
+  onUpdatePhotoMeta: (
+    photoId: string,
+    note: string,
+    tag: string,
+    category: string,
+  ) => Promise<void>;
   onDeletePhoto: (date: string, photoId: string) => Promise<void>;
   attachingPhotos?: boolean;
   saveStatus: 'saved' | 'saving';
@@ -74,6 +80,7 @@ export function DiaryEditor({
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [previewPhoto, setPreviewPhoto] = useState<DecryptedPhoto | null>(null);
   const [editPhotoTag, setEditPhotoTag] = useState('');
+  const [editPhotoCategory, setEditPhotoCategory] = useState('');
   const [editPhotoNote, setEditPhotoNote] = useState('');
   const [pendingPhotos, setPendingPhotos] = useState<PendingPhotoItem[]>([]);
 
@@ -87,6 +94,7 @@ export function DiaryEditor({
           file,
           previewUrl: URL.createObjectURL(file),
           tag: '',
+          category: '',
           note: '',
         })),
       );
@@ -103,7 +111,12 @@ export function DiaryEditor({
     if (pendingPhotos.length === 0) return;
     await onAttachPhotos(
       selectedDate,
-      pendingPhotos.map((p) => ({ file: p.file, note: p.note, tag: p.tag })),
+      pendingPhotos.map((p) => ({
+        file: p.file,
+        note: p.note,
+        tag: p.tag,
+        category: p.category,
+      })),
     );
     closePendingPhotos();
   };
@@ -519,6 +532,7 @@ export function DiaryEditor({
                   onClick={() => {
                     setPreviewPhoto(photo);
                     setEditPhotoTag(photo.tag ?? '');
+                    setEditPhotoCategory(photo.category ?? '');
                     setEditPhotoNote(photo.note ?? '');
                   }}
                   className="relative block w-14 h-14 rounded-xl overflow-hidden border border-slate-700"
@@ -528,9 +542,9 @@ export function DiaryEditor({
                     alt={photo.note || 'Foto do dia'}
                     className="w-full h-full object-cover"
                   />
-                  {(photo.tag || photo.note) && (
-                    <span className="absolute bottom-0 inset-x-0 bg-black/70 text-[9px] text-amber-300 px-1 truncate text-center">
-                      {photo.tag || photo.note}
+                  {(photo.tag || photo.category || photo.note) && (
+                    <span className="absolute bottom-0 inset-x-0 bg-black/75 text-[9px] text-amber-300 px-1 truncate text-center">
+                      {photo.tag || photo.category || photo.note}
                     </span>
                   )}
                 </button>
@@ -639,6 +653,36 @@ export function DiaryEditor({
                       prev.map((p, i) => (i === idx ? { ...p, tag: newTag } : p)),
                     ),
                   )}
+                  <div className="space-y-1">
+                    <span className="block text-[10px] text-slate-400">Categoria (opcional)</span>
+                    <div className="flex items-center gap-1.5 overflow-x-auto">
+                      {QUICK_CATEGORIES.map((cat) => {
+                        const active = item.category === cat.label;
+                        return (
+                          <button
+                            key={cat.id}
+                            type="button"
+                            onClick={() =>
+                              setPendingPhotos((prev) =>
+                                prev.map((p, i) =>
+                                  i === idx
+                                    ? { ...p, category: active ? '' : cat.label }
+                                    : p,
+                                ),
+                              )
+                            }
+                            className={`shrink-0 text-[10px] px-2 py-0.5 rounded-md border ${
+                              active
+                                ? 'bg-amber-500/20 border-amber-500 text-amber-300'
+                                : 'bg-slate-900 border-slate-800 text-slate-400'
+                            }`}
+                          >
+                            {cat.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
@@ -690,10 +734,29 @@ export function DiaryEditor({
               type="text"
               value={editPhotoTag}
               onChange={(e) => setEditPhotoTag(e.target.value)}
-              placeholder="TAG de @Local ou #Cidade (opcional)"
+              placeholder="TAG de @Local (opcional)"
               className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
             />
             {renderPlaceTagPicker(editPhotoTag, setEditPhotoTag)}
+            <div className="flex items-center gap-1.5 overflow-x-auto">
+              {QUICK_CATEGORIES.map((cat) => {
+                const active = editPhotoCategory === cat.label;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setEditPhotoCategory(active ? '' : cat.label)}
+                    className={`shrink-0 text-[10px] px-2 py-0.5 rounded-md border ${
+                      active
+                        ? 'bg-amber-500/20 border-amber-500 text-amber-300'
+                        : 'bg-slate-950 border-slate-800 text-slate-400'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                );
+              })}
+            </div>
             <input
               type="text"
               value={editPhotoNote}
@@ -704,12 +767,17 @@ export function DiaryEditor({
             <button
               type="button"
               onClick={async () => {
-                await onUpdatePhotoMeta(previewPhoto.id, editPhotoNote, editPhotoTag);
+                await onUpdatePhotoMeta(
+                  previewPhoto.id,
+                  editPhotoNote,
+                  editPhotoTag,
+                  editPhotoCategory,
+                );
                 setPreviewPhoto(null);
               }}
               className="w-full py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-semibold"
             >
-              Salvar TAG / Observação
+              Salvar Foto
             </button>
           </div>
         </div>
