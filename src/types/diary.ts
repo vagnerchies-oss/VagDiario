@@ -36,6 +36,7 @@ export interface VaultData {
   version: 1;
   days: Record<string, DayEntry>;
   places: Record<string, Place>;
+  lastBackupAt?: string;
   updatedAt: string;
 }
 

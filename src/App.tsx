@@ -3,6 +3,7 @@ import { BookOpen, Lightbulb, MapPin, Shield } from 'lucide-react';
 import type { Place, PlaceType, VaultData } from './types/diary';
 import { getTodayIso } from './lib/dateUtils';
 import { parseDayTopics } from './lib/topicParser';
+import { shouldShowBackupReminder } from './lib/diarySearch';
 import {
   changeVaultPassword,
   exportEncryptedBackup,
@@ -39,8 +40,10 @@ export function App() {
   const [selectedDate, setSelectedDate] = useState<string>(getTodayIso);
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving'>('saved');
   const [placeModal, setPlaceModal] = useState<PlaceModalState>({ open: false });
+  const [reminderDismissed, setReminderDismissed] = useState(false);
 
   const saveTimerRef = useRef<number | null>(null);
+  const hiddenAtRef = useRef<number | null>(null);
 
   useEffect(() => {
     hasExistingVault()
@@ -90,9 +93,65 @@ export function App() {
     setHasVault(true);
   };
 
-  const handleLock = () => {
+  const handleLock = useCallback(() => {
     setCryptoKey(null);
     setVault(null);
+  }, []);
+
+  // Auto-lock after 2 minutes in background or 5 minutes of inactivity
+  useEffect(() => {
+    if (!cryptoKey || !vault) return;
+
+    const BACKGROUND_LOCK_MS = 2 * 60 * 1000;
+    const IDLE_LOCK_MS = 5 * 60 * 1000;
+
+    let idleTimer = window.setTimeout(() => {
+      handleLock();
+    }, IDLE_LOCK_MS);
+
+    const resetIdle = () => {
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => {
+        handleLock();
+      }, IDLE_LOCK_MS);
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        hiddenAtRef.current = Date.now();
+      } else if (document.visibilityState === 'visible') {
+        if (hiddenAtRef.current && Date.now() - hiddenAtRef.current >= BACKGROUND_LOCK_MS) {
+          handleLock();
+        }
+        hiddenAtRef.current = null;
+        resetIdle();
+      }
+    };
+
+    window.addEventListener('pointerdown', resetIdle);
+    window.addEventListener('keydown', resetIdle);
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      window.clearTimeout(idleTimer);
+      window.removeEventListener('pointerdown', resetIdle);
+      window.removeEventListener('keydown', resetIdle);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [cryptoKey, vault, handleLock]);
+
+  const handleExportBackup = async (): Promise<string> => {
+    const json = await exportEncryptedBackup();
+    if (vault && cryptoKey) {
+      const nextVault: VaultData = {
+        ...vault,
+        lastBackupAt: new Date().toISOString(),
+      };
+      setVault(nextVault);
+      await saveVault(cryptoKey, nextVault);
+    }
+    setReminderDismissed(false);
+    return json;
   };
 
   const handleUpdateDayText = (date: string, rawText: string) => {
@@ -291,6 +350,9 @@ export function App() {
               })
             }
             saveStatus={saveStatus}
+            showBackupReminder={!reminderDismissed && shouldShowBackupReminder(vault)}
+            onGoToBackup={() => setActiveTab('settings')}
+            onDismissBackupReminder={() => setReminderDismissed(true)}
           />
         )}
 
@@ -318,7 +380,7 @@ export function App() {
             vault={vault}
             onLock={handleLock}
             onChangePassword={handleChangePassword}
-            onExportBackup={exportEncryptedBackup}
+            onExportBackup={handleExportBackup}
             onImportBackup={handleRestoreBackup}
           />
         )}

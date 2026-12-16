@@ -1,8 +1,18 @@
 import { useMemo, useRef, useState } from 'react';
-import { Calendar, ChevronLeft, ChevronRight, Hash, Lightbulb, Sparkles, Utensils } from 'lucide-react';
+import {
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Hash,
+  Lightbulb,
+  Search,
+  Sparkles,
+  Utensils,
+} from 'lucide-react';
 import type { DayEntry, Place, PlaceType, VaultData } from '../types/diary';
 import { addDaysIso, formatDatePtBr, getTodayIso } from '../lib/dateUtils';
 import { QUICK_CATEGORIES } from '../lib/categories';
+import { HistoryAndSearchModal } from './HistoryAndSearchModal';
 import {
   buildPhraseFrequencyMap,
   detectAutocompleteContext,
@@ -18,6 +28,9 @@ interface DiaryEditorProps {
   onUpdateLearning: (date: string, learningOfTheDay: string) => void;
   onOpenNewPlace: (type: PlaceType, initialName: string, onCreatedInsert: (symbolName: string) => void) => void;
   saveStatus: 'saved' | 'saving';
+  showBackupReminder?: boolean;
+  onGoToBackup?: () => void;
+  onDismissBackupReminder?: () => void;
 }
 
 export function DiaryEditor({
@@ -28,10 +41,14 @@ export function DiaryEditor({
   onUpdateLearning,
   onOpenNewPlace,
   saveStatus,
+  showBackupReminder = false,
+  onGoToBackup,
+  onDismissBackupReminder,
 }: DiaryEditorProps) {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [cursorPos, setCursorPos] = useState(0);
   const [showSuggestions, setShowSuggestions] = useState(true);
+  const [showHistoryModal, setShowHistoryModal] = useState(false);
 
   const dayEntry: DayEntry | undefined = vault.days[selectedDate];
   const rawText = dayEntry?.rawText ?? '';
@@ -176,15 +193,55 @@ export function DiaryEditor({
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => onSelectDate(addDaysIso(selectedDate, 1))}
-          aria-label="Próximo dia"
-          className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-200"
-        >
-          <ChevronRight className="w-4 h-4" />
-        </button>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setShowHistoryModal(true)}
+            aria-label="Buscar e ver dias preenchidos"
+            title="Buscar e ver dias preenchidos"
+            className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-amber-400"
+          >
+            <Search className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectDate(addDaysIso(selectedDate, 1))}
+            aria-label="Próximo dia"
+            className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-200"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
       </div>
+
+      {/* Discreet Backup Reminder */}
+      {showBackupReminder && (
+        <div className="px-3 py-1.5 bg-amber-500/10 border-b border-amber-500/25 flex items-center justify-between gap-2 text-[11px]">
+          <span className="text-amber-200 truncate">
+            Lembrete: faça um backup local dos seus registros.
+          </span>
+          <div className="flex items-center gap-2 shrink-0">
+            {onGoToBackup && (
+              <button
+                type="button"
+                onClick={onGoToBackup}
+                className="font-semibold text-amber-400 underline"
+              >
+                Backup
+              </button>
+            )}
+            {onDismissBackupReminder && (
+              <button
+                type="button"
+                onClick={onDismissBackupReminder}
+                className="text-slate-400 hover:text-slate-200"
+              >
+                Agora não
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Quick Action Bar */}
       <div className="flex items-center justify-between px-3 py-2 bg-slate-950 border-b border-slate-900">
@@ -316,6 +373,15 @@ export function DiaryEditor({
           </div>
         )}
       </div>
+
+      {showHistoryModal && (
+        <HistoryAndSearchModal
+          vault={vault}
+          selectedDate={selectedDate}
+          onSelectDate={onSelectDate}
+          onClose={() => setShowHistoryModal(false)}
+        />
+      )}
     </div>
   );
 }
