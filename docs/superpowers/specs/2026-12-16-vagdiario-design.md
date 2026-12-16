@@ -125,3 +125,15 @@ Uma aba/tela dedicada a **Lugares, Relatórios e Exportação** reúne:
 - Implementação exata do parser de tópicos/menções (`@` / `#`) dentro do editor contínuo no mobile (garantindo boa usabilidade em Android/iOS com teclado virtual).
 - Padrões de regex para extração de coordenadas a partir de URLs do Google Maps e formatação do arquivo KML.
 - Cobertura de testes unitários para criptografia, parser de tópicos, motor de autocompletar e geradores de CSV/KML.
+
+---
+
+## 7. Evoluções Implementadas (v1.1)
+
+Além do escopo inicial, foram incorporadas as seguintes evoluções:
+- **Atalhos rápidos de categorias:** barra rolável no editor para `[Filme]`, `[Série]`, `[Livro]`, `[Festa]`, `[Futebol]`, `[Academia]` e `[Exercício]`, com extração para a coluna `category` na exportação do Power BI.
+- **Aprendizado do Dia:** campo secundário por data e aba dedicada **Aprendizados** para revisão rápida, também exportado na coluna `learning_of_the_day` do Power BI.
+- **Busca global e lista de dias preenchidos:** modal único para localizar registros por palavra, categoria, local ou data e listar todos os dias já preenchidos.
+- **Anexo de fotos (1 a 3 por dia):** compressão automática no navegador (`1280px`, JPEG `0.78`) e armazenamento criptografado em *store* separada no IndexedDB (`photos`), com opção de inclusão no backup `.json`.
+- **Endurecimento de segurança:** senha mínima de 8 caracteres, bloqueio automático (2 min em segundo plano / 5 min inativo), lembrete de backup, sanitização de URLs (`http:`/`https:`), validação de parâmetros e estrutura na importação de backup e CSP em `index.html`.
+

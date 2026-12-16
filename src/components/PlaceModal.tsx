@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { MapPin, Search, X } from 'lucide-react';
 import type { Place, PlaceType } from '../types/diary';
-import { extractCoordsFromGoogleMapsUrl, isValidLatLng } from '../lib/mapsUrl';
+import { extractCoordsFromGoogleMapsUrl, isValidLatLng, sanitizeHttpUrl } from '../lib/mapsUrl';
 import { searchPlaceCoordinates, type NominatimResult } from '../lib/nominatim';
 
 interface PlaceModalProps {
@@ -98,6 +98,15 @@ export function PlaceModal({
       parsedLng = lngNum;
     }
 
+    let safeMapsUrl: string | undefined;
+    if (googleMapsUrl.trim() !== '') {
+      safeMapsUrl = sanitizeHttpUrl(googleMapsUrl);
+      if (!safeMapsUrl) {
+        setError('Use um link válido começando com https:// ou http://.');
+        return;
+      }
+    }
+
     onSave({
       id: initialPlace?.id,
       name: trimmedName,
@@ -105,7 +114,7 @@ export function PlaceModal({
       cityName: type === 'restaurant' && cityName.trim() ? cityName.trim() : undefined,
       latitude: parsedLat,
       longitude: parsedLng,
-      googleMapsUrl: googleMapsUrl.trim() || undefined,
+      googleMapsUrl: safeMapsUrl,
     });
   };
 

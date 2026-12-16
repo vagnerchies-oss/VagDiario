@@ -1,5 +1,5 @@
 import { openDB, type IDBPDatabase } from 'idb';
-import type { EncryptedEnvelope, VaultData, VaultMeta } from '../types/diary';
+import type { DecryptedPhoto, EncryptedEnvelope, VaultData, VaultMeta } from '../types/diary';
 import {
   PBKDF2_ITERATIONS,
   createVerifier,
@@ -13,9 +13,10 @@ import {
 } from './crypto';
 
 const DB_NAME = 'vagdiario-db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const META_STORE = 'meta';
 const VAULT_STORE = 'vault';
+const PHOTOS_STORE = 'photos';
 const VAULT_RECORD_ID = 'main';
 
 interface VagDiarioDB {
@@ -24,6 +25,10 @@ interface VagDiarioDB {
     value: VaultMeta;
   };
   vault: {
+    key: string;
+    value: { id: string; envelope: EncryptedEnvelope };
+  };
+  photos: {
     key: string;
     value: { id: string; envelope: EncryptedEnvelope };
   };
@@ -40,6 +45,9 @@ function getDb(): Promise<IDBPDatabase<VagDiarioDB>> {
         }
         if (!db.objectStoreNames.contains(VAULT_STORE)) {
           db.createObjectStore(VAULT_STORE, { keyPath: 'id' });
+        }
+        if (!db.objectStoreNames.contains(PHOTOS_STORE)) {
+          db.createObjectStore(PHOTOS_STORE, { keyPath: 'id' });
         }
       },
     });
@@ -145,10 +153,52 @@ export async function changeVaultPassword(
     updatedAt: new Date().toISOString(),
   });
 
+  // Re-encrypt all stored photos with the new key
+  const allPhotos = await db.getAll(PHOTOS_STORE);
+  const reencryptedPhotos: Array<{ id: string; envelope: EncryptedEnvelope }> = [];
+  for (const photoRecord of allPhotos) {
+    const decryptedPhoto = await decryptJson<DecryptedPhoto>(oldKey, photoRecord.envelope);
+    const newPhotoEnvelope = await encryptJson(newKey, decryptedPhoto);
+    reencryptedPhotos.push({ id: photoRecord.id, envelope: newPhotoEnvelope });
+  }
+
   await db.put(META_STORE, newMeta);
   await db.put(VAULT_STORE, { id: VAULT_RECORD_ID, envelope });
+  for (const photoRecord of reencryptedPhotos) {
+    await db.put(PHOTOS_STORE, photoRecord);
+  }
 
   return newKey;
+}
+
+export async function saveEncryptedPhoto(key: CryptoKey, photo: DecryptedPhoto): Promise<void> {
+  const db = await getDb();
+  const envelope = await encryptJson(key, photo);
+  await db.put(PHOTOS_STORE, { id: photo.id, envelope });
+}
+
+export async function loadEncryptedPhotosByIds(
+  key: CryptoKey,
+  ids: string[],
+): Promise<DecryptedPhoto[]> {
+  if (ids.length === 0) return [];
+  const db = await getDb();
+  const results: DecryptedPhoto[] = [];
+
+  for (const id of ids) {
+    const record = await db.get(PHOTOS_STORE, id);
+    if (record) {
+      const photo = await decryptJson<DecryptedPhoto>(key, record.envelope);
+      results.push(photo);
+    }
+  }
+
+  return results;
+}
+
+export async function deleteEncryptedPhoto(id: string): Promise<void> {
+  const db = await getDb();
+  await db.delete(PHOTOS_STORE, id);
 }
 
 export interface EncryptedBackupFile {
@@ -157,9 +207,10 @@ export interface EncryptedBackupFile {
   exportedAt: string;
   meta: VaultMeta;
   payload: EncryptedEnvelope;
+  photos?: Array<{ id: string; envelope: EncryptedEnvelope }>;
 }
 
-export async function exportEncryptedBackup(): Promise<string> {
+export async function exportEncryptedBackup(includePhotos = false): Promise<string> {
   const db = await getDb();
   const meta = await db.get(META_STORE, 'meta');
   const record = await db.get(VAULT_STORE, VAULT_RECORD_ID);
@@ -168,12 +219,15 @@ export async function exportEncryptedBackup(): Promise<string> {
     throw new Error('Cofre local não encontrado.');
   }
 
+  const photos = includePhotos ? await db.getAll(PHOTOS_STORE) : undefined;
+
   const backup: EncryptedBackupFile = {
     format: 'vagdiario-backup',
     version: 1,
     exportedAt: new Date().toISOString(),
     meta,
     payload: record.envelope,
+    ...(photos && photos.length > 0 ? { photos } : {}),
   };
 
   return JSON.stringify(backup, null, 2);
@@ -188,18 +242,55 @@ export async function importEncryptedBackup(
     throw new Error('Arquivo de backup inválido.');
   }
 
-  const salt = decodeSalt(parsed.meta.salt);
-  const key = await deriveKey(password, salt, parsed.meta.iterations);
-  const valid = await verifyPasswordKey(key, parsed.meta.verifier);
+  const { iterations, salt: saltStr, verifier } = parsed.meta;
+  if (
+    typeof iterations !== 'number' ||
+    !Number.isInteger(iterations) ||
+    iterations < 50_000 ||
+    iterations > 1_000_000 ||
+    typeof saltStr !== 'string' ||
+    !verifier
+  ) {
+    throw new Error('Parâmetros criptográficos do backup inválidos.');
+  }
+
+  const salt = decodeSalt(saltStr);
+  const key = await deriveKey(password, salt, iterations);
+  const valid = await verifyPasswordKey(key, verifier);
   if (!valid) {
     throw new Error('Senha incorreta para este arquivo de backup.');
   }
 
   const data = await decryptJson<VaultData>(key, parsed.payload);
+  if (
+    !data ||
+    typeof data !== 'object' ||
+    typeof data.days !== 'object' ||
+    data.days === null ||
+    typeof data.places !== 'object' ||
+    data.places === null
+  ) {
+    throw new Error('Estrutura de dados do backup inválida.');
+  }
+
+  const validPhotos = Array.isArray(parsed.photos)
+    ? parsed.photos.filter(
+        (p) =>
+          p &&
+          typeof p.id === 'string' &&
+          p.id.length > 0 &&
+          p.envelope &&
+          typeof p.envelope.iv === 'string' &&
+          typeof p.envelope.ciphertext === 'string',
+      )
+    : [];
 
   const db = await getDb();
   await db.put(META_STORE, { ...parsed.meta, id: 'meta' });
   await db.put(VAULT_STORE, { id: VAULT_RECORD_ID, envelope: parsed.payload });
+  for (const photo of validPhotos) {
+    await db.put(PHOTOS_STORE, photo);
+  }
 
   return { key, data };
 }

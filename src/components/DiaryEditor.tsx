@@ -1,6 +1,7 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import {
   Calendar,
+  Camera,
   ChevronLeft,
   ChevronRight,
   Hash,
@@ -8,8 +9,9 @@ import {
   Search,
   Sparkles,
   Utensils,
+  X,
 } from 'lucide-react';
-import type { DayEntry, Place, PlaceType, VaultData } from '../types/diary';
+import type { DayEntry, DecryptedPhoto, Place, PlaceType, VaultData } from '../types/diary';
 import { addDaysIso, formatDatePtBr, getTodayIso } from '../lib/dateUtils';
 import { QUICK_CATEGORIES } from '../lib/categories';
 import { HistoryAndSearchModal } from './HistoryAndSearchModal';
@@ -27,6 +29,10 @@ interface DiaryEditorProps {
   onUpdateDayText: (date: string, rawText: string) => void;
   onUpdateLearning: (date: string, learningOfTheDay: string) => void;
   onOpenNewPlace: (type: PlaceType, initialName: string, onCreatedInsert: (symbolName: string) => void) => void;
+  photos: DecryptedPhoto[];
+  onAttachPhotos: (date: string, files: FileList) => Promise<void>;
+  onDeletePhoto: (date: string, photoId: string) => Promise<void>;
+  attachingPhotos?: boolean;
   saveStatus: 'saved' | 'saving';
   showBackupReminder?: boolean;
   onGoToBackup?: () => void;
@@ -40,6 +46,10 @@ export function DiaryEditor({
   onUpdateDayText,
   onUpdateLearning,
   onOpenNewPlace,
+  photos,
+  onAttachPhotos,
+  onDeletePhoto,
+  attachingPhotos = false,
   saveStatus,
   showBackupReminder = false,
   onGoToBackup,
@@ -49,6 +59,15 @@ export function DiaryEditor({
   const [cursorPos, setCursorPos] = useState(0);
   const [showSuggestions, setShowSuggestions] = useState(true);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const [previewPhoto, setPreviewPhoto] = useState<DecryptedPhoto | null>(null);
+
+  const handlePhotoInputChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (files && files.length > 0) {
+      await onAttachPhotos(selectedDate, files);
+    }
+    e.target.value = '';
+  };
 
   const dayEntry: DayEntry | undefined = vault.days[selectedDate];
   const rawText = dayEntry?.rawText ?? '';
@@ -262,6 +281,24 @@ export function DiaryEditor({
             <Hash className="w-3.5 h-3.5" />
             <span>Cidade</span>
           </button>
+          <label
+            className={`flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg border ${
+              photos.length >= 3 || attachingPhotos
+                ? 'bg-slate-900 text-slate-500 border-slate-800 cursor-not-allowed'
+                : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25 active:bg-emerald-500/20 cursor-pointer'
+            }`}
+          >
+            <Camera className="w-3.5 h-3.5" />
+            <span>{attachingPhotos ? '...' : `Foto ${photos.length}/3`}</span>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              disabled={photos.length >= 3 || attachingPhotos}
+              onChange={handlePhotoInputChange}
+              className="hidden"
+            />
+          </label>
         </div>
 
         <span className="text-[11px] text-slate-500">
@@ -348,6 +385,34 @@ export function DiaryEditor({
             className="w-full resize-none bg-transparent text-sm leading-snug text-slate-100 placeholder:text-slate-500 focus:outline-none"
           />
         </div>
+
+        {photos.length > 0 && (
+          <div className="shrink-0 flex items-center gap-2 overflow-x-auto pt-0.5">
+            {photos.map((photo) => (
+              <div key={photo.id} className="relative shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setPreviewPhoto(photo)}
+                  className="block w-14 h-14 rounded-xl overflow-hidden border border-slate-700"
+                >
+                  <img
+                    src={photo.dataUrl}
+                    alt="Foto do dia"
+                    className="w-full h-full object-cover"
+                  />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onDeletePhoto(selectedDate, photo.id)}
+                  aria-label="Remover foto"
+                  className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-slate-900 border border-slate-700 text-slate-300 hover:text-rose-400 flex items-center justify-center"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Topic & Linked Places Footer */}
@@ -381,6 +446,26 @@ export function DiaryEditor({
           onSelectDate={onSelectDate}
           onClose={() => setShowHistoryModal(false)}
         />
+      )}
+
+      {previewPhoto && (
+        <div
+          onClick={() => setPreviewPhoto(null)}
+          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
+        >
+          <button
+            type="button"
+            onClick={() => setPreviewPhoto(null)}
+            className="absolute top-4 right-4 p-2 rounded-full bg-slate-800 text-slate-200"
+          >
+            <X className="w-5 h-5" />
+          </button>
+          <img
+            src={previewPhoto.dataUrl}
+            alt="Visualização da foto"
+            className="max-w-full max-h-[85vh] rounded-xl object-contain"
+          />
+        </div>
       )}
     </div>
   );

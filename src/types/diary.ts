@@ -24,10 +24,21 @@ export interface Topic {
   updatedAt: string;
 }
 
+export interface DecryptedPhoto {
+  id: string;
+  date: string;
+  dataUrl: string;
+  width: number;
+  height: number;
+  sizeBytes: number;
+  createdAt: string;
+}
+
 export interface DayEntry {
   date: string; // YYYY-MM-DD
   rawText: string;
   learningOfTheDay?: string;
+  photoIds?: string[];
   topics: Topic[];
   updatedAt: string;
 }

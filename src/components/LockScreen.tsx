@@ -37,8 +37,8 @@ export function LockScreen({
       }
 
       if (!hasVault) {
-        if (password.length < 4) {
-          setError('Use pelo menos 4 caracteres na senha.');
+        if (password.length < 8) {
+          setError('Use pelo menos 8 caracteres na senha.');
           setLoading(false);
           return;
         }

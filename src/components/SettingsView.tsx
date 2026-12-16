@@ -8,7 +8,7 @@ interface SettingsViewProps {
   vault: VaultData;
   onLock: () => void;
   onChangePassword: (currentPassword: string, newPassword: string) => Promise<boolean>;
-  onExportBackup: () => Promise<string>;
+  onExportBackup: (includePhotos: boolean) => Promise<string>;
   onImportBackup: (backupJson: string, password: string) => Promise<void>;
 }
 
@@ -28,18 +28,23 @@ export function SettingsView({
   const [pendingRestoreJson, setPendingRestoreJson] = useState<string | null>(null);
   const [backupMessage, setBackupMessage] = useState<string | null>(null);
   const [backupError, setBackupError] = useState<string | null>(null);
+  const [includePhotosInBackup, setIncludePhotosInBackup] = useState(true);
 
   const dayCount = Object.keys(vault.days).length;
   const topicCount = Object.values(vault.days).reduce((sum, d) => sum + d.topics.length, 0);
   const placeCount = Object.keys(vault.places).length;
+  const photoCount = Object.values(vault.days).reduce(
+    (sum, d) => sum + (d.photoIds?.length ?? 0),
+    0,
+  );
 
   const handlePasswordSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setPwdMessage(null);
     setPwdError(null);
 
-    if (newPassword.length < 4) {
-      setPwdError('A nova senha deve ter pelo menos 4 caracteres.');
+    if (newPassword.length < 8) {
+      setPwdError('A nova senha deve ter pelo menos 8 caracteres.');
       return;
     }
 
@@ -58,7 +63,7 @@ export function SettingsView({
     setBackupError(null);
     setBackupMessage(null);
     try {
-      const json = await onExportBackup();
+      const json = await onExportBackup(includePhotosInBackup);
       downloadTextFile(
         `vagdiario-backup-${getTodayIso()}.json`,
         json,
@@ -101,7 +106,7 @@ export function SettingsView({
             Cofre Local
           </h2>
           <p className="text-xs text-slate-400 mt-1">
-            {dayCount} dias · {topicCount} tópicos · {placeCount} locais
+            {dayCount} dias · {topicCount} tópicos · {placeCount} locais · {photoCount} fotos
           </p>
         </div>
         <button
@@ -119,6 +124,18 @@ export function SettingsView({
         <p className="text-xs text-slate-400 leading-relaxed">
           Como seus dados ficam 100% no navegador do celular, faça backups periódicos para não perder registros ao trocar de aparelho.
         </p>
+
+        {photoCount > 0 && (
+          <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={includePhotosInBackup}
+              onChange={(e) => setIncludePhotosInBackup(e.target.checked)}
+              className="rounded border-slate-700 bg-slate-950 text-amber-500"
+            />
+            <span>Incluir fotos comprimidas no backup</span>
+          </label>
+        )}
 
         <div className="grid grid-cols-2 gap-2">
           <button
@@ -191,7 +208,7 @@ export function SettingsView({
             type="password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            placeholder="Nova senha (mín. 4 caracteres)"
+            placeholder="Nova senha (mín. 8 caracteres)"
             className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs"
           />
           {pwdMessage && <p className="text-xs text-emerald-400">{pwdMessage}</p>}

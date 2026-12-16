@@ -1,15 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BookOpen, Lightbulb, MapPin, Shield } from 'lucide-react';
-import type { Place, PlaceType, VaultData } from './types/diary';
+import type { DecryptedPhoto, Place, PlaceType, VaultData } from './types/diary';
 import { getTodayIso } from './lib/dateUtils';
 import { parseDayTopics } from './lib/topicParser';
 import { shouldShowBackupReminder } from './lib/diarySearch';
+import { compressImageFile } from './lib/imageCompression';
 import {
   changeVaultPassword,
+  deleteEncryptedPhoto,
   exportEncryptedBackup,
   hasExistingVault,
   importEncryptedBackup,
   initializeVault,
+  loadEncryptedPhotosByIds,
+  saveEncryptedPhoto,
   saveVault,
   unlockVault,
 } from './lib/storage';
@@ -41,6 +45,8 @@ export function App() {
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving'>('saved');
   const [placeModal, setPlaceModal] = useState<PlaceModalState>({ open: false });
   const [reminderDismissed, setReminderDismissed] = useState(false);
+  const [dayPhotos, setDayPhotos] = useState<DecryptedPhoto[]>([]);
+  const [attachingPhotos, setAttachingPhotos] = useState(false);
 
   const saveTimerRef = useRef<number | null>(null);
   const hiddenAtRef = useRef<number | null>(null);
@@ -140,8 +146,29 @@ export function App() {
     };
   }, [cryptoKey, vault, handleLock]);
 
-  const handleExportBackup = async (): Promise<string> => {
-    const json = await exportEncryptedBackup();
+  const selectedPhotoIdsKey = (vault?.days[selectedDate]?.photoIds ?? []).join(',');
+
+  useEffect(() => {
+    if (!cryptoKey || !vault) {
+      setDayPhotos([]);
+      return;
+    }
+    const ids = vault.days[selectedDate]?.photoIds ?? [];
+    if (ids.length === 0) {
+      setDayPhotos([]);
+      return;
+    }
+    let cancelled = false;
+    loadEncryptedPhotosByIds(cryptoKey, ids).then((loaded) => {
+      if (!cancelled) setDayPhotos(loaded);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [cryptoKey, selectedDate, selectedPhotoIdsKey, vault]);
+
+  const handleExportBackup = async (includePhotos = false): Promise<string> => {
+    const json = await exportEncryptedBackup(includePhotos);
     if (vault && cryptoKey) {
       const nextVault: VaultData = {
         ...vault,
@@ -152,6 +179,98 @@ export function App() {
     }
     setReminderDismissed(false);
     return json;
+  };
+
+  const handleAttachPhotos = async (date: string, files: FileList) => {
+    if (!vault || !cryptoKey) return;
+    const existingDay = vault.days[date];
+    const existingIds = existingDay?.photoIds ?? [];
+    const remainingSlots = Math.max(0, 3 - existingIds.length);
+    if (remainingSlots === 0) return;
+
+    const filesToProcess = Array.from(files).slice(0, remainingSlots);
+    setAttachingPhotos(true);
+    try {
+      const nowIso = new Date().toISOString();
+      const newIds: string[] = [];
+      const newPhotos: DecryptedPhoto[] = [];
+
+      for (const file of filesToProcess) {
+        const compressed = await compressImageFile(file);
+        const photo: DecryptedPhoto = {
+          id: crypto.randomUUID(),
+          date,
+          dataUrl: compressed.dataUrl,
+          width: compressed.width,
+          height: compressed.height,
+          sizeBytes: compressed.sizeBytes,
+          createdAt: nowIso,
+        };
+        await saveEncryptedPhoto(cryptoKey, photo);
+        newIds.push(photo.id);
+        newPhotos.push(photo);
+      }
+
+      const nextDays = { ...vault.days };
+      nextDays[date] = {
+        date,
+        rawText: existingDay?.rawText ?? '',
+        learningOfTheDay: existingDay?.learningOfTheDay,
+        photoIds: [...existingIds, ...newIds],
+        topics: existingDay?.topics ?? [],
+        updatedAt: nowIso,
+      };
+
+      const nextVault: VaultData = {
+        ...vault,
+        days: nextDays,
+        updatedAt: nowIso,
+      };
+      setVault(nextVault);
+      if (date === selectedDate) {
+        setDayPhotos((prev) => [...prev, ...newPhotos]);
+      }
+      persistVault(nextVault);
+    } finally {
+      setAttachingPhotos(false);
+    }
+  };
+
+  const handleDeletePhoto = async (date: string, photoId: string) => {
+    if (!vault) return;
+    await deleteEncryptedPhoto(photoId);
+
+    const nowIso = new Date().toISOString();
+    const existingDay = vault.days[date];
+    if (!existingDay) return;
+
+    const nextPhotoIds = (existingDay.photoIds ?? []).filter((id) => id !== photoId);
+    const nextDays = { ...vault.days };
+    if (
+      existingDay.rawText.trim() === '' &&
+      existingDay.topics.length === 0 &&
+      (existingDay.learningOfTheDay ?? '').trim() === '' &&
+      nextPhotoIds.length === 0
+    ) {
+      delete nextDays[date];
+    } else {
+      nextDays[date] = {
+        ...existingDay,
+        photoIds: nextPhotoIds,
+        updatedAt: nowIso,
+      };
+    }
+
+    const nextVault: VaultData = {
+      ...vault,
+      days: nextDays,
+      updatedAt: nowIso,
+    };
+    setVault(nextVault);
+    if (date === selectedDate) {
+      setDayPhotos((prev) => prev.filter((p) => p.id !== photoId));
+    }
+    persistVault(nextVault);
   };
 
   const handleUpdateDayText = (date: string, rawText: string) => {
@@ -168,13 +287,20 @@ export function App() {
 
     const nextDays = { ...vault.days };
     const existingLearning = existingDay?.learningOfTheDay ?? '';
-    if (rawText.trim() === '' && topics.length === 0 && existingLearning.trim() === '') {
+    const existingPhotos = existingDay?.photoIds ?? [];
+    if (
+      rawText.trim() === '' &&
+      topics.length === 0 &&
+      existingLearning.trim() === '' &&
+      existingPhotos.length === 0
+    ) {
       delete nextDays[date];
     } else {
       nextDays[date] = {
         date,
         rawText,
         learningOfTheDay: existingDay?.learningOfTheDay,
+        photoIds: existingDay?.photoIds,
         topics,
         updatedAt: nowIso,
       };
@@ -197,13 +323,20 @@ export function App() {
     const topics = existingDay?.topics ?? [];
 
     const nextDays = { ...vault.days };
-    if (rawText.trim() === '' && topics.length === 0 && learningOfTheDay.trim() === '') {
+    const existingPhotos = existingDay?.photoIds ?? [];
+    if (
+      rawText.trim() === '' &&
+      topics.length === 0 &&
+      learningOfTheDay.trim() === '' &&
+      existingPhotos.length === 0
+    ) {
       delete nextDays[date];
     } else {
       nextDays[date] = {
         date,
         rawText,
         learningOfTheDay,
+        photoIds: existingDay?.photoIds,
         topics,
         updatedAt: nowIso,
       };
@@ -350,6 +483,10 @@ export function App() {
               })
             }
             saveStatus={saveStatus}
+            photos={dayPhotos}
+            onAttachPhotos={handleAttachPhotos}
+            onDeletePhoto={handleDeletePhoto}
+            attachingPhotos={attachingPhotos}
             showBackupReminder={!reminderDismissed && shouldShowBackupReminder(vault)}
             onGoToBackup={() => setActiveTab('settings')}
             onDismissBackupReminder={() => setReminderDismissed(true)}

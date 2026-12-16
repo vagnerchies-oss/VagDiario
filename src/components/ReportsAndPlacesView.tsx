@@ -16,7 +16,7 @@ import {
   exportTopicsCsv,
   exportTopicsJson,
 } from '../lib/exporters';
-import { buildGoogleMapsLink } from '../lib/mapsUrl';
+import { buildGoogleMapsLink, sanitizeHttpUrl } from '../lib/mapsUrl';
 import { downloadTextFile } from '../lib/download';
 import { getTodayIso } from '../lib/dateUtils';
 
@@ -210,7 +210,7 @@ export function ReportsAndPlacesView({
               const hasCoords =
                 typeof s.place.latitude === 'number' && typeof s.place.longitude === 'number';
               const mapsHref =
-                s.place.googleMapsUrl ||
+                sanitizeHttpUrl(s.place.googleMapsUrl) ||
                 (hasCoords ? buildGoogleMapsLink(s.place.latitude!, s.place.longitude!) : null);
 
               return (
