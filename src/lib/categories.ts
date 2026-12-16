@@ -20,7 +20,7 @@ function normalizeCategory(value: string): string {
 }
 
 export function getActiveCategories(vault: VaultData): QuickCategory[] {
-  return vault.categories ?? QUICK_CATEGORIES;
+  return Array.isArray(vault.categories) ? vault.categories : QUICK_CATEGORIES;
 }
 
 export function createCategoryItem(

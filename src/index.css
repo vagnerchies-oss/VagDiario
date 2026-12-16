@@ -5,10 +5,11 @@
   body,
   #root {
     height: 100%;
+    overscroll-behavior-y: none;
   }
 
   body {
-    overscroll-behavior-y: contain;
+    overscroll-behavior: none;
     -webkit-tap-highlight-color: transparent;
   }
 }

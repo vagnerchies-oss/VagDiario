@@ -15,6 +15,7 @@ import { addDaysIso, formatDatePtBr, getTodayIso } from '../lib/dateUtils';
 import { getActiveCategories } from '../lib/categories';
 import { tokenizeTextWithPlaces } from '../lib/topicParser';
 import { HistoryAndSearchModal } from './HistoryAndSearchModal';
+import { CalendarModal } from './CalendarModal';
 import {
   buildPhraseFrequencyMap,
   detectAutocompleteContext,
@@ -78,6 +79,7 @@ export function DiaryEditor({
   const [cursorPos, setCursorPos] = useState(0);
   const [showSuggestions, setShowSuggestions] = useState(true);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const [showCalendarModal, setShowCalendarModal] = useState(false);
   const [previewPhoto, setPreviewPhoto] = useState<DecryptedPhoto | null>(null);
   const [editPhotoTag, setEditPhotoTag] = useState('');
   const [editPhotoCategory, setEditPhotoCategory] = useState('');
@@ -296,20 +298,16 @@ export function DiaryEditor({
         </button>
 
         <div className="flex items-center gap-2 min-w-0">
-          <label className="relative flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/60 border border-slate-700/80 cursor-pointer">
+          <button
+            type="button"
+            onClick={() => setShowCalendarModal(true)}
+            className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/60 border border-slate-700/80 cursor-pointer"
+          >
             <Calendar className="w-4 h-4 text-amber-400 shrink-0" />
             <span className="text-sm font-semibold capitalize truncate">
               {formatDatePtBr(selectedDate)}
             </span>
-            <input
-              type="date"
-              value={selectedDate}
-              onChange={(e) => {
-                if (e.target.value) onSelectDate(e.target.value);
-              }}
-              className="absolute inset-0 opacity-0 cursor-pointer"
-            />
-          </label>
+          </button>
 
           {selectedDate !== todayIso && (
             <button
@@ -590,6 +588,16 @@ export function DiaryEditor({
           selectedDate={selectedDate}
           onSelectDate={onSelectDate}
           onClose={() => setShowHistoryModal(false)}
+        />
+      )}
+
+      {showCalendarModal && (
+        <CalendarModal
+          vault={vault}
+          selectedDate={selectedDate}
+          title="Calendário do Diário"
+          onSelectDate={onSelectDate}
+          onClose={() => setShowCalendarModal(false)}
         />
       )}
 
