@@ -160,7 +160,7 @@ export function ReportsAndPlacesView({
       {/* Places & Visits Report Section */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-slate-100">Restaurantes & Cidades</h2>
+          <h2 className="text-sm font-bold text-slate-100">Locais & Cidades</h2>
           <div className="flex gap-1.5">
             <button
               type="button"
@@ -168,7 +168,7 @@ export function ReportsAndPlacesView({
               className="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-semibold"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>Restaurante</span>
+              <span>Local</span>
             </button>
             <button
               type="button"
@@ -195,8 +195,8 @@ export function ReportsAndPlacesView({
             className="rounded-xl bg-slate-900 border border-slate-800 px-2.5 py-2 text-xs text-slate-200 focus:outline-none"
           >
             <option value="all">Todos</option>
-            <option value="restaurant">Restaurantes</option>
-            <option value="city">Cidades</option>
+            <option value="restaurant">Locais (@)</option>
+            <option value="city">Cidades (#)</option>
           </select>
         </div>
 
@@ -228,7 +228,7 @@ export function ReportsAndPlacesView({
                               : 'bg-sky-500/15 text-sky-300'
                           }`}
                         >
-                          {s.place.type === 'restaurant' ? '@ Restaurante' : '# Cidade'}
+                          {s.place.type === 'restaurant' ? '@ Local' : '# Cidade'}
                         </span>
                         <h3 className="text-sm font-bold text-slate-100">{s.place.name}</h3>
                       </div>

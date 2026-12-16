@@ -271,7 +271,7 @@ export function DiaryEditor({
             className="flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-300 border border-amber-500/25 active:bg-amber-500/20"
           >
             <Utensils className="w-3.5 h-3.5" />
-            <span>@ Restaurante</span>
+            <span>@ Local</span>
           </button>
           <button
             type="button"
@@ -367,7 +367,7 @@ export function DiaryEditor({
             setCursorPos(e.currentTarget.selectionStart ?? 0);
           }}
           placeholder={
-            'Escreva seus tópicos do dia sem ordem fixa...\n\nCada linha vira um tópico separado para o Power BI.\nUse @ para restaurantes e # para cidades.'
+            'Escreva seus tópicos do dia sem ordem fixa...\n\nCada linha vira um tópico separado para o Power BI.\nUse @ para locais e # para cidades.'
           }
           className="flex-1 w-full resize-none bg-slate-900/40 border border-slate-800/80 rounded-2xl p-3.5 text-base leading-relaxed text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-amber-500/60"
         />

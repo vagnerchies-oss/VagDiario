@@ -151,7 +151,7 @@ export function exportPlacesKml(vault: VaultData): string {
 
   const placemarks = summaries
     .map((s) => {
-      const typeLabel = s.place.type === 'restaurant' ? 'Restaurante' : 'Cidade';
+      const typeLabel = s.place.type === 'restaurant' ? 'Local' : 'Cidade';
       const cityLine = s.place.cityName ? `\nCidade: ${s.place.cityName}` : '';
       const datesLine = s.dates.length > 0 ? `\nDatas (${s.dates.length}): ${s.dates.join(', ')}` : '';
       const notesLine =

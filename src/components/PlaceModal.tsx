@@ -148,7 +148,7 @@ export function PlaceModal({
                   : 'bg-slate-950 border-slate-800 text-slate-400'
               }`}
             >
-              @ Restaurante
+              @ Local
             </button>
             <button
               type="button"
@@ -169,7 +169,7 @@ export function PlaceModal({
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder={type === 'restaurant' ? 'Ex.: Outback' : 'Ex.: Campinas'}
+              placeholder={type === 'restaurant' ? 'Ex.: Parque, Restaurante, CTG...' : 'Ex.: Campinas'}
               className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
             />
           </div>

@@ -127,7 +127,7 @@ export function getAutocompleteSuggestions(
       matching.push({
         id: `create-${targetType}-${context.query}`,
         kind: 'create-place',
-        label: `+ Cadastrar ${targetType === 'restaurant' ? 'restaurante' : 'cidade'} "${context.query.trim()}"`,
+        label: `+ Cadastrar ${targetType === 'restaurant' ? 'local' : 'cidade'} "${context.query.trim()}"`,
         insertText: `${symbol}${context.query.trim()} `,
         placeType: targetType,
       });

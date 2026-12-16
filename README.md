@@ -9,7 +9,7 @@ Diário pessoal *mobile-first* 100% local, criptografado e gratuito (PWA), proje
 - **Aprendizado do Dia:** campo secundário dedicado para registrar insights ou fatos marcantes, com aba **Aprendizados** para revisão rápida em ordem cronológica inversa.
 - **Fotos do dia (1 a 3):** anexo com compressão automática no navegador (máx. `1280px`, JPEG) e armazenamento criptografado separado no IndexedDB (`photos`) para manter digitação e busca instantâneas.
 - **Busca global e dias preenchidos:** modal de busca por palavra, categoria, `@local` ou data, exibindo todos os dias com anotações, contagem de tópicos e indicador de aprendizado.
-- **Autocompletar local:** `@` para restaurantes, `#` para cidades e sugestões de palavras/trechos recorrentes do próprio histórico.
+- **Autocompletar local:** `@` para locais em geral (restaurantes, parques, CTG, etc.), `#` para cidades e sugestões de palavras/trechos recorrentes do próprio histórico.
 - **Locais e coordenadas:** cole links do Google Maps ou busque via OpenStreetMap (gratuito) para salvar latitude/longitude.
 - **Segurança e criptografia local:**
   - Senha local (mínimo 8 caracteres) com PBKDF2 (`120.000` iterações, SHA-256) + AES-256-GCM (Web Crypto API) no IndexedDB.
