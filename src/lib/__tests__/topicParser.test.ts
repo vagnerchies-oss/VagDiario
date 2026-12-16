@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../types/diary';
-import { parseDayTopics, splitRawTextIntoTopicStrings } from '../topicParser';
+import { ensureCompletedPlaces, parseDayTopics, splitRawTextIntoTopicStrings } from '../topicParser';
 
 const places: Record<string, Place> = {
   r1: {
@@ -41,5 +41,22 @@ describe('topicParser', () => {
     expect(topics[1].category).toBe('Academia');
     expect(topics[1].restaurantIds).toEqual([]);
     expect(topics[1].cityIds).toEqual([]);
+  });
+
+  it('auto-registers new @Place and #City delimited by punctuation and links them', () => {
+    const raw = '@CTG Trilha Serrana, hoje teve uma oficina de nós de lenço';
+    const { places: nextPlaces, addedCount } = ensureCompletedPlaces(raw, {});
+    expect(addedCount).toBe(1);
+
+    const addedPlace = Object.values(nextPlaces)[0];
+    expect(addedPlace.name).toBe('CTG Trilha Serrana');
+    expect(addedPlace.type).toBe('restaurant');
+
+    const topics = parseDayTopics('2026-12-16', raw, nextPlaces, [], '2026-12-16T10:00:00Z');
+    expect(topics[0].restaurantIds).toEqual([addedPlace.id]);
+
+    // Does not duplicate on re-run
+    const secondRun = ensureCompletedPlaces(raw, nextPlaces);
+    expect(secondRun.addedCount).toBe(0);
   });
 });

@@ -31,8 +31,8 @@ export function detectAutocompleteContext(
   const currentLineStart = beforeCursor.lastIndexOf('\n') + 1;
   const lineBeforeCursor = beforeCursor.slice(currentLineStart);
 
-  // Check @restaurant or #city trigger (allows spaces inside the query after @ or #)
-  const triggerMatch = lineBeforeCursor.match(/(?:^|\s)([@#])([^\n@#]*)$/);
+  // Check @restaurant or #city trigger (allows spaces inside the query, stops on punctuation)
+  const triggerMatch = lineBeforeCursor.match(/(?:^|\s)([@#])([^\n@#,.;:!?()]*)$/);
   if (triggerMatch) {
     const symbol = triggerMatch[1];
     const query = triggerMatch[2];

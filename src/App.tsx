@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BookOpen, Lightbulb, MapPin, Shield } from 'lucide-react';
 import type { DecryptedPhoto, Place, PlaceType, VaultData } from './types/diary';
 import { getTodayIso } from './lib/dateUtils';
-import { parseDayTopics } from './lib/topicParser';
+import { ensureCompletedPlaces, parseDayTopics } from './lib/topicParser';
 import { shouldShowBackupReminder } from './lib/diarySearch';
 import { compressImageFile } from './lib/imageCompression';
 import {
@@ -273,14 +273,20 @@ export function App() {
     persistVault(nextVault);
   };
 
-  const handleUpdateDayText = (date: string, rawText: string) => {
+  const handleUpdateDayText = (date: string, rawText: string, finalizePlaces = false) => {
     if (!vault) return;
     const nowIso = new Date().toISOString();
     const existingDay = vault.days[date];
+    const { places: resolvedPlaces } = ensureCompletedPlaces(
+      rawText,
+      vault.places,
+      finalizePlaces,
+      nowIso,
+    );
     const topics = parseDayTopics(
       date,
       rawText,
-      vault.places,
+      resolvedPlaces,
       existingDay?.topics ?? [],
       nowIso,
     );
@@ -308,6 +314,7 @@ export function App() {
 
     const nextVault: VaultData = {
       ...vault,
+      places: resolvedPlaces,
       days: nextDays,
       updatedAt: nowIso,
     };

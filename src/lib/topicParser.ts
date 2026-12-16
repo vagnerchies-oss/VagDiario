@@ -19,6 +19,74 @@ export function splitRawTextIntoTopicStrings(rawText: string): string[] {
     .filter((line) => line.length > 0);
 }
 
+export function extractCompletedMentionNames(
+  rawText: string,
+  includeTrailingEnd = false,
+): Array<{ name: string; type: 'restaurant' | 'city' }> {
+  const results: Array<{ name: string; type: 'restaurant' | 'city' }> = [];
+  const seen = new Set<string>();
+
+  const pattern = includeTrailingEnd
+    ? /(?:^|[\s([{"'])([@#])([^\n@#,.;:!?()]+?)(?=[,.;:!?()\n]|$)/g
+    : /(?:^|[\s([{"'])([@#])([^\n@#,.;:!?()]+?)(?=[,.;:!?()\n])/g;
+
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(rawText)) !== null) {
+    const symbol = match[1];
+    const name = match[2].trim();
+    if (name.length < 2) continue;
+
+    const type = symbol === '@' ? 'restaurant' : 'city';
+    const key = `${type}:${normalizeForMatch(name)}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      results.push({ name, type });
+    }
+  }
+
+  return results;
+}
+
+export function ensureCompletedPlaces(
+  rawText: string,
+  places: Record<string, Place>,
+  includeTrailingEnd = false,
+  nowIso = new Date().toISOString(),
+): { places: Record<string, Place>; addedCount: number } {
+  const candidates = extractCompletedMentionNames(rawText, includeTrailingEnd);
+  if (candidates.length === 0) {
+    return { places, addedCount: 0 };
+  }
+
+  const existingKeys = new Set(
+    Object.values(places).map((p) => `${p.type}:${normalizeForMatch(p.name)}`),
+  );
+
+  let nextPlaces = places;
+  let addedCount = 0;
+
+  for (const candidate of candidates) {
+    const key = `${candidate.type}:${normalizeForMatch(candidate.name)}`;
+    if (!existingKeys.has(key)) {
+      if (nextPlaces === places) {
+        nextPlaces = { ...places };
+      }
+      const id = crypto.randomUUID();
+      nextPlaces[id] = {
+        id,
+        name: candidate.name,
+        type: candidate.type,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+      existingKeys.add(key);
+      addedCount += 1;
+    }
+  }
+
+  return { places: nextPlaces, addedCount };
+}
+
 export function extractMentionedPlaceIds(
   topicText: string,
   places: Record<string, Place>,

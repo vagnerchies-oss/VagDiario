@@ -26,7 +26,7 @@ interface DiaryEditorProps {
   vault: VaultData;
   selectedDate: string;
   onSelectDate: (date: string) => void;
-  onUpdateDayText: (date: string, rawText: string) => void;
+  onUpdateDayText: (date: string, rawText: string, finalizePlaces?: boolean) => void;
   onUpdateLearning: (date: string, learningOfTheDay: string) => void;
   onOpenNewPlace: (type: PlaceType, initialName: string, onCreatedInsert: (symbolName: string) => void) => void;
   photos: DecryptedPhoto[];
@@ -365,6 +365,9 @@ export function DiaryEditor({
           }}
           onKeyUp={(e) => {
             setCursorPos(e.currentTarget.selectionStart ?? 0);
+          }}
+          onBlur={() => {
+            onUpdateDayText(selectedDate, rawText, true);
           }}
           placeholder={
             'Escreva seus tópicos do dia sem ordem fixa...\n\nCada linha vira um tópico separado para o Power BI.\nUse @ para locais e # para cidades.'

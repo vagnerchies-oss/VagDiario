@@ -76,4 +76,10 @@ describe('autocomplete', () => {
 
     expect(results.some((r) => r.label === 'Almoço executivo com o time')).toBe(true);
   });
+
+  it('stops @ trigger after comma punctuation so sentence continues cleanly', () => {
+    const text = '@CTG Trilha Serrana, hoje teve';
+    const ctx = detectAutocompleteContext(text, text.length);
+    expect(ctx?.mode).not.toBe('restaurant');
+  });
 });
