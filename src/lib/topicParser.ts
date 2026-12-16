@@ -133,16 +133,22 @@ export function ensureCompletedPlaces(
     return { places, addedCount: 0 };
   }
 
-  const existingKeys = new Set(
-    Object.values(places).map((p) => `${p.type}:${normalizeForMatch(p.name)}`),
-  );
+  const existingNormalized = Object.values(places)
+    .filter((p) => p.type === 'restaurant')
+    .map((p) => normalizeForMatch(p.name));
+  const existingKeys = new Set(existingNormalized.map((n) => `restaurant:${n}`));
 
   let nextPlaces = places;
   let addedCount = 0;
 
   for (const candidate of candidates) {
-    const key = `${candidate.type}:${normalizeForMatch(candidate.name)}`;
-    if (!existingKeys.has(key)) {
+    const normName = normalizeForMatch(candidate.name);
+    const key = `${candidate.type}:${normName}`;
+    // Do not auto-register if an existing place already matches or is a word-boundary prefix
+    const startsWithKnownPlace = existingNormalized.some(
+      (known) => normName === known || normName.startsWith(`${known} `),
+    );
+    if (!existingKeys.has(key) && !startsWithKnownPlace) {
       if (nextPlaces === places) {
         nextPlaces = { ...places };
       }
@@ -155,6 +161,7 @@ export function ensureCompletedPlaces(
         updatedAt: nowIso,
       };
       existingKeys.add(key);
+      existingNormalized.push(normName);
       addedCount += 1;
     }
   }

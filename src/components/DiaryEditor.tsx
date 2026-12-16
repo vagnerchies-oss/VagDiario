@@ -500,9 +500,6 @@ export function DiaryEditor({
             onKeyUp={(e) => {
               setCursorPos(e.currentTarget.selectionStart ?? 0);
             }}
-            onBlur={() => {
-              onUpdateDayText(selectedDate, rawText, true);
-            }}
             placeholder={
               'Escreva seus tópicos do dia sem ordem fixa...\n\nCada linha vira um tópico separado para o Power BI.\nUse @ para locais.'
             }

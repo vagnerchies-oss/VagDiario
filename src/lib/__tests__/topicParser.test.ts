@@ -82,4 +82,19 @@ describe('topicParser', () => {
     const topics = parseDayTopics('2026-12-16', raw, places, [], '2026-12-16T10:00:00Z');
     expect(topics[0].category).toBe('Viagem Antiga');
   });
+
+  it('does not auto-register trailing sentence text when @Place is already registered', () => {
+    const raw = '@fogo de chao oficina de carnes';
+    const res = ensureCompletedPlaces(raw, places, true);
+    expect(res.addedCount).toBe(0);
+
+    const segments = tokenizeTextWithPlaces(
+      '@fogo de chao, oficina de carnes',
+      places,
+    );
+    expect(segments).toEqual([
+      { text: '@fogo de chao', kind: 'restaurant' },
+      { text: ', oficina de carnes', kind: 'plain' },
+    ]);
+  });
 });
