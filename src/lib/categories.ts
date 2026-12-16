@@ -10,6 +10,8 @@ export const QUICK_CATEGORIES: QuickCategory[] = [
   { id: 'livro', label: 'Livro', tag: '[Livro]' },
   { id: 'festa', label: 'Festa', tag: '[Festa]' },
   { id: 'futebol', label: 'Futebol', tag: '[Futebol]' },
+  { id: 'ensaio', label: 'Ensaio', tag: '[Ensaio]' },
+  { id: 'trabalho', label: 'Trabalho', tag: '[Trabalho]' },
   { id: 'academia', label: 'Academia', tag: '[Academia]' },
   { id: 'exercicio', label: 'Exercício', tag: '[Exercício]' },
 ];

@@ -31,17 +31,16 @@ export function detectAutocompleteContext(
   const currentLineStart = beforeCursor.lastIndexOf('\n') + 1;
   const lineBeforeCursor = beforeCursor.slice(currentLineStart);
 
-  // Check @restaurant or #city trigger (allows spaces inside the query, stops on punctuation)
-  const triggerMatch = lineBeforeCursor.match(/(?:^|\s)([@#])([^\n@#,.;:!?()]*)$/);
+  // Check @local trigger (allows spaces inside the query, stops on punctuation)
+  const triggerMatch = lineBeforeCursor.match(/(?:^|\s)(@)([^\n@#,.;:!?()]*)$/);
   if (triggerMatch) {
-    const symbol = triggerMatch[1];
     const query = triggerMatch[2];
     // Stop triggering if user already typed two spaces in a row
     if (!query.includes('  ')) {
-      const symbolIndexInLine = lineBeforeCursor.lastIndexOf(symbol);
+      const symbolIndexInLine = lineBeforeCursor.lastIndexOf('@');
       const replaceStart = currentLineStart + symbolIndexInLine;
       return {
-        mode: symbol === '@' ? 'restaurant' : 'city',
+        mode: 'restaurant',
         query: query.trimStart(),
         replaceStart,
         replaceEnd: cursorPosition,

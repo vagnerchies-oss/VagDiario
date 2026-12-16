@@ -33,7 +33,6 @@ export function ReportsAndPlacesView({
   onEditPlace,
   onDeletePlace,
 }: ReportsAndPlacesViewProps) {
-  const [filterType, setFilterType] = useState<'all' | PlaceType>('all');
   const [search, setSearch] = useState('');
 
   const summaries = useMemo(() => buildPlaceVisitSummaries(vault), [vault]);
@@ -41,14 +40,13 @@ export function ReportsAndPlacesView({
   const filteredSummaries = useMemo(() => {
     const q = search.trim().toLowerCase();
     return summaries.filter((s) => {
-      if (filterType !== 'all' && s.place.type !== filterType) return false;
       if (!q) return true;
       return (
         s.place.name.toLowerCase().includes(q) ||
         (s.place.cityName?.toLowerCase().includes(q) ?? false)
       );
     });
-  }, [summaries, filterType, search]);
+  }, [summaries, search]);
 
   const totalTopics = useMemo(
     () => Object.values(vault.days).reduce((acc, day) => acc + day.topics.length, 0),
@@ -160,25 +158,15 @@ export function ReportsAndPlacesView({
       {/* Places & Visits Report Section */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-slate-100">Locais & Cidades</h2>
-          <div className="flex gap-1.5">
-            <button
-              type="button"
-              onClick={() => onAddPlace('restaurant')}
-              className="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-semibold"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Local</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onAddPlace('city')}
-              className="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-semibold"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Cidade</span>
-            </button>
-          </div>
+          <h2 className="text-sm font-bold text-slate-100">Locais Cadastrados</h2>
+          <button
+            type="button"
+            onClick={() => onAddPlace('restaurant')}
+            className="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-semibold"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Novo Local</span>
+          </button>
         </div>
 
         <div className="flex gap-2">
@@ -189,20 +177,11 @@ export function ReportsAndPlacesView({
             placeholder="Filtrar por nome ou cidade..."
             className="flex-1 rounded-xl bg-slate-900 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
           />
-          <select
-            value={filterType}
-            onChange={(e) => setFilterType(e.target.value as 'all' | PlaceType)}
-            className="rounded-xl bg-slate-900 border border-slate-800 px-2.5 py-2 text-xs text-slate-200 focus:outline-none"
-          >
-            <option value="all">Todos</option>
-            <option value="restaurant">Locais (@)</option>
-            <option value="city">Cidades (#)</option>
-          </select>
         </div>
 
         {filteredSummaries.length === 0 ? (
           <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">
-            Nenhum local encontrado. Use @ ou # no diário ou clique em + acima.
+            Nenhum local encontrado. Use @ no diário ou clique em + Novo Local acima.
           </div>
         ) : (
           <div className="space-y-2.5">

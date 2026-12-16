@@ -58,14 +58,14 @@ describe('autocomplete', () => {
     });
   });
 
-  it('offers create option when place does not exist', () => {
-    const text = 'Viajei para #Curit';
+  it('offers create option when local does not exist', () => {
+    const text = 'Fui no @CTG';
     const ctx = detectAutocompleteContext(text, text.length);
     const freq = buildPhraseFrequencyMap(days);
     const results = getAutocompleteSuggestions(ctx, places, freq);
 
     expect(results[0].kind).toBe('create-place');
-    expect(results[0].placeType).toBe('city');
+    expect(results[0].placeType).toBe('restaurant');
   });
 
   it('suggests recurring phrases from history', () => {

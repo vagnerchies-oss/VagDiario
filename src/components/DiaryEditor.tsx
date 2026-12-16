@@ -4,11 +4,10 @@ import {
   Camera,
   ChevronLeft,
   ChevronRight,
-  Hash,
   Lightbulb,
+  MapPin,
   Search,
   Sparkles,
-  Utensils,
   X,
 } from 'lucide-react';
 import type { DayEntry, DecryptedPhoto, Place, PlaceType, VaultData } from '../types/diary';
@@ -116,10 +115,63 @@ export function DiaryEditor({
   const todayIso = getTodayIso();
 
   const phraseFreq = useMemo(() => buildPhraseFrequencyMap(vault.days), [vault.days]);
+  const sortedPlaces = useMemo(
+    () =>
+      Object.values(vault.places).sort((a, b) =>
+        a.name.localeCompare(b.name, 'pt-BR'),
+      ),
+    [vault.places],
+  );
   const highlightedSegments = useMemo(
     () => tokenizeTextWithPlaces(rawText, vault.places),
     [rawText, vault.places],
   );
+
+  const renderPlaceTagPicker = (currentTag: string, onSelectTag: (tag: string) => void) => {
+    const cleanQuery = currentTag.replace(/^[@#]/, '').trim().toLowerCase();
+    const filtered = sortedPlaces.filter(
+      (p) => !cleanQuery || p.name.toLowerCase().includes(cleanQuery),
+    );
+
+    return (
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        {filtered.map((place) => {
+          const symbol = place.type === 'restaurant' ? '@' : '#';
+          const formatted = `${symbol}${place.name}`;
+          const active = currentTag.trim().toLowerCase() === formatted.toLowerCase();
+          return (
+            <button
+              key={place.id}
+              type="button"
+              onClick={() => onSelectTag(formatted)}
+              className={`shrink-0 text-[10px] px-2 py-0.5 rounded-md border ${
+                active
+                  ? place.type === 'restaurant'
+                    ? 'bg-amber-500/25 border-amber-400 text-amber-200'
+                    : 'bg-sky-500/25 border-sky-400 text-sky-200'
+                  : place.type === 'restaurant'
+                    ? 'bg-amber-500/10 border-amber-500/30 text-amber-300'
+                    : 'bg-sky-500/10 border-sky-500/30 text-sky-300'
+              }`}
+            >
+              {formatted}
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() =>
+            onOpenNewPlace('restaurant', cleanQuery, (formattedTag) => {
+              onSelectTag(formattedTag);
+            })
+          }
+          className="shrink-0 text-[10px] px-2 py-0.5 rounded-md border border-emerald-500/35 bg-emerald-500/15 text-emerald-300"
+        >
+          + @Local
+        </button>
+      </div>
+    );
+  };
 
   const acContext = useMemo(
     () => (showSuggestions ? detectAutocompleteContext(rawText, cursorPos) : null),
@@ -314,16 +366,8 @@ export function DiaryEditor({
             onClick={() => insertTriggerAtCursor('@')}
             className="flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-300 border border-amber-500/25 active:bg-amber-500/20"
           >
-            <Utensils className="w-3.5 h-3.5" />
+            <MapPin className="w-3.5 h-3.5" />
             <span>@ Local</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => insertTriggerAtCursor('#')}
-            className="flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-300 border border-sky-500/25 active:bg-sky-500/20"
-          >
-            <Hash className="w-3.5 h-3.5" />
-            <span>Cidade</span>
           </button>
           <label
             className={`flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg border ${
@@ -446,7 +490,7 @@ export function DiaryEditor({
               onUpdateDayText(selectedDate, rawText, true);
             }}
             placeholder={
-              'Escreva seus tópicos do dia sem ordem fixa...\n\nCada linha vira um tópico separado para o Power BI.\nUse @ para locais e # para cidades.'
+              'Escreva seus tópicos do dia sem ordem fixa...\n\nCada linha vira um tópico separado para o Power BI.\nUse @ para locais.'
             }
             className="relative w-full h-full resize-none bg-transparent p-3.5 text-base leading-relaxed text-transparent caret-slate-100 placeholder:text-slate-600 focus:outline-none selection:bg-amber-500/30"
           />
@@ -574,7 +618,7 @@ export function DiaryEditor({
                             prev.map((p, i) => (i === idx ? { ...p, tag: e.target.value } : p)),
                           )
                         }
-                        placeholder="TAG opcional (ex.: Viagem, Família, Filme)"
+                        placeholder="TAG de @Local (opcional)"
                         className="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
                       />
                       <input
@@ -590,26 +634,11 @@ export function DiaryEditor({
                       />
                     </div>
                   </div>
-                  <div className="flex items-center gap-1.5 overflow-x-auto">
-                    {QUICK_CATEGORIES.map((cat) => (
-                      <button
-                        key={cat.id}
-                        type="button"
-                        onClick={() =>
-                          setPendingPhotos((prev) =>
-                            prev.map((p, i) => (i === idx ? { ...p, tag: cat.label } : p)),
-                          )
-                        }
-                        className={`shrink-0 text-[10px] px-2 py-0.5 rounded-md border ${
-                          item.tag === cat.label
-                            ? 'bg-amber-500/20 border-amber-500 text-amber-300'
-                            : 'bg-slate-900 border-slate-800 text-slate-400'
-                        }`}
-                      >
-                        {cat.label}
-                      </button>
-                    ))}
-                  </div>
+                  {renderPlaceTagPicker(item.tag, (newTag) =>
+                    setPendingPhotos((prev) =>
+                      prev.map((p, i) => (i === idx ? { ...p, tag: newTag } : p)),
+                    ),
+                  )}
                 </div>
               ))}
             </div>
@@ -661,9 +690,10 @@ export function DiaryEditor({
               type="text"
               value={editPhotoTag}
               onChange={(e) => setEditPhotoTag(e.target.value)}
-              placeholder="TAG da foto (opcional)"
+              placeholder="TAG de @Local ou #Cidade (opcional)"
               className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
             />
+            {renderPlaceTagPicker(editPhotoTag, setEditPhotoTag)}
             <input
               type="text"
               value={editPhotoNote}

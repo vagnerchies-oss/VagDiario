@@ -99,25 +99,23 @@ export function splitRawTextIntoTopicStrings(rawText: string): string[] {
 export function extractCompletedMentionNames(
   rawText: string,
   includeTrailingEnd = false,
-): Array<{ name: string; type: 'restaurant' | 'city' }> {
-  const results: Array<{ name: string; type: 'restaurant' | 'city' }> = [];
+): Array<{ name: string; type: 'restaurant' }> {
+  const results: Array<{ name: string; type: 'restaurant' }> = [];
   const seen = new Set<string>();
 
   const pattern = includeTrailingEnd
-    ? /(?:^|[\s([{"'])([@#])([^\n@#,.;:!?()]+?)(?=[,.;:!?()\n]|$)/g
-    : /(?:^|[\s([{"'])([@#])([^\n@#,.;:!?()]+?)(?=[,.;:!?()\n])/g;
+    ? /(?:^|[\s([{"'])(@)([^\n@#,.;:!?()]+?)(?=[,.;:!?()\n]|$)/g
+    : /(?:^|[\s([{"'])(@)([^\n@#,.;:!?()]+?)(?=[,.;:!?()\n])/g;
 
   let match: RegExpExecArray | null;
   while ((match = pattern.exec(rawText)) !== null) {
-    const symbol = match[1];
     const name = match[2].trim();
     if (name.length < 2) continue;
 
-    const type = symbol === '@' ? 'restaurant' : 'city';
-    const key = `${type}:${normalizeForMatch(name)}`;
+    const key = normalizeForMatch(name);
     if (!seen.has(key)) {
       seen.add(key);
-      results.push({ name, type });
+      results.push({ name, type: 'restaurant' });
     }
   }
 

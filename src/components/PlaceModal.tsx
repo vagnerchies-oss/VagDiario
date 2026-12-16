@@ -28,7 +28,7 @@ export function PlaceModal({
   onSave,
 }: PlaceModalProps) {
   const [name, setName] = useState(initialPlace?.name ?? defaultName);
-  const [type, setType] = useState<PlaceType>(initialPlace?.type ?? defaultType);
+  const type: PlaceType = initialPlace?.type ?? defaultType;
   const [cityName, setCityName] = useState(initialPlace?.cityName ?? '');
   const [googleMapsUrl, setGoogleMapsUrl] = useState(initialPlace?.googleMapsUrl ?? '');
   const [latitude, setLatitude] = useState(
@@ -111,7 +111,7 @@ export function PlaceModal({
       id: initialPlace?.id,
       name: trimmedName,
       type,
-      cityName: type === 'restaurant' && cityName.trim() ? cityName.trim() : undefined,
+      cityName: cityName.trim() || undefined,
       latitude: parsedLat,
       longitude: parsedLng,
       googleMapsUrl: safeMapsUrl,
@@ -138,54 +138,27 @@ export function PlaceModal({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => setType('restaurant')}
-              className={`py-2 rounded-xl text-xs font-semibold border transition-colors ${
-                type === 'restaurant'
-                  ? 'bg-amber-500/20 border-amber-500 text-amber-300'
-                  : 'bg-slate-950 border-slate-800 text-slate-400'
-              }`}
-            >
-              @ Local
-            </button>
-            <button
-              type="button"
-              onClick={() => setType('city')}
-              className={`py-2 rounded-xl text-xs font-semibold border transition-colors ${
-                type === 'city'
-                  ? 'bg-sky-500/20 border-sky-500 text-sky-300'
-                  : 'bg-slate-950 border-slate-800 text-slate-400'
-              }`}
-            >
-              # Cidade
-            </button>
-          </div>
-
           <div>
-            <label className="block text-xs text-slate-300 mb-1">Nome</label>
+            <label className="block text-xs text-slate-300 mb-1">Nome do Local</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder={type === 'restaurant' ? 'Ex.: Parque, Restaurante, CTG...' : 'Ex.: Campinas'}
+              placeholder="Ex.: Parque, Restaurante, CTG..."
               className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
             />
           </div>
 
-          {type === 'restaurant' && (
-            <div>
-              <label className="block text-xs text-slate-300 mb-1">Cidade (opcional)</label>
-              <input
-                type="text"
-                value={cityName}
-                onChange={(e) => setCityName(e.target.value)}
-                placeholder="Ex.: São Paulo"
-                className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
-              />
-            </div>
-          )}
+          <div>
+            <label className="block text-xs text-slate-300 mb-1">Cidade (opcional)</label>
+            <input
+              type="text"
+              value={cityName}
+              onChange={(e) => setCityName(e.target.value)}
+              placeholder="Ex.: São Paulo"
+              className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+            />
+          </div>
 
           <div>
             <label className="block text-xs text-slate-300 mb-1">
