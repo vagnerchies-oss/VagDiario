@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BookOpen, Lightbulb, MapPin, Settings } from 'lucide-react';
+import { BookOpen, Clock, MapPin, Settings } from 'lucide-react';
 import type { DecryptedPhoto, Place, PlaceType, VaultData } from './types/diary';
 import { getTodayIso } from './lib/dateUtils';
 import { createCategoryItem, getActiveCategories } from './lib/categories';
@@ -22,10 +22,10 @@ import { LockScreen } from './components/LockScreen';
 import { DiaryEditor } from './components/DiaryEditor';
 import { ReportsAndPlacesView } from './components/ReportsAndPlacesView';
 import { SettingsView } from './components/SettingsView';
-import { LearningsView } from './components/LearningsView';
+import { TimelineView } from './components/TimelineView';
 import { PlaceModal } from './components/PlaceModal';
 
-type Tab = 'diary' | 'learnings' | 'places' | 'settings';
+type Tab = 'diary' | 'timeline' | 'places' | 'settings';
 
 interface PlaceModalState {
   open: boolean;
@@ -559,9 +559,10 @@ export function App() {
           />
         )}
 
-        {activeTab === 'learnings' && (
-          <LearningsView
+        {activeTab === 'timeline' && (
+          <TimelineView
             vault={vault}
+            cryptoKey={cryptoKey}
             onOpenDate={(date) => {
               setSelectedDate(date);
               setActiveTab('diary');
@@ -606,13 +607,13 @@ export function App() {
 
         <button
           type="button"
-          onClick={() => setActiveTab('learnings')}
+          onClick={() => setActiveTab('timeline')}
           className={`flex flex-col items-center justify-center py-2.5 gap-1 text-[11px] font-medium ${
-            activeTab === 'learnings' ? 'text-amber-400' : 'text-slate-400'
+            activeTab === 'timeline' ? 'text-amber-400' : 'text-slate-400'
           }`}
         >
-          <Lightbulb className="w-4 h-4" />
-          <span>Aprendizados</span>
+          <Clock className="w-4 h-4" />
+          <span>Timeline</span>
         </button>
 
         <button

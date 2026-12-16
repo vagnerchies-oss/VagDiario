@@ -6,7 +6,8 @@ Diário pessoal *mobile-first* 100% local, criptografado e gratuito (PWA), proje
 - **Caixa única contínua por data:** escreva tópicos sem ordem cronológica; cada linha vira um tópico individual no banco local.
 - **Edição de dias passados:** navegue para qualquer data no calendário para inserir ou editar registros.
 - **Atalhos de categorias:** barra rápida com `+ Filme`, `+ Série`, `+ Livro`, `+ Festa`, `+ Futebol`, `+ Ensaio`, `+ Trabalho`, `+ Academia` e `+ Exercício` (tag `[Categoria]`), exportada como coluna `category` no Power BI.
-- **Aprendizado do Dia:** campo secundário dedicado para registrar insights ou fatos marcantes, com aba **Aprendizados** para revisão rápida em ordem cronológica inversa.
+- **Timeline e métricas automáticas:** aba dedicada estilo feed + diário com busca por descrição, intervalo de datas, filtros (`Com Fotos`, `Com Aprendizado`), carregamento sob demanda das fotos e cards clicáveis de métricas automáticas (ex.: *"10 dias em @CTG"*, *"18 dias com Exercício"*).
+- **Aprendizado do Dia:** campo secundário dedicado para registrar insights ou fatos marcantes, revisitado pelo filtro rápido na **Timeline**.
 - **Fotos do dia (1 a 3):** anexo com compressão automática no navegador (máx. `1280px`, JPEG) e armazenamento criptografado separado no IndexedDB (`photos`) para manter digitação e busca instantâneas.
 - **Busca global e dias preenchidos:** modal de busca por palavra, categoria, `@local` ou data, exibindo todos os dias com anotações, contagem de tópicos e indicador de aprendizado.
 - **Autocompletar local:** `@` para locais em geral (com cidade e coordenadas no cadastro do local) e sugestões de palavras/trechos recorrentes do próprio histórico.
