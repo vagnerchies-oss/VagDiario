@@ -19,10 +19,10 @@ export function addDaysIso(dateIso: string, delta: number): string {
 export function formatDatePtBr(dateIso: string): string {
   const [year, month, day] = dateIso.split('-').map(Number);
   const date = new Date(year, month - 1, day);
-  return new Intl.DateTimeFormat('pt-BR', {
-    weekday: 'short',
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  }).format(date);
+  const weekday = new Intl.DateTimeFormat('pt-BR', { weekday: 'short' })
+    .format(date)
+    .replace(/\.$/, '');
+  const dd = String(day).padStart(2, '0');
+  const mm = String(month).padStart(2, '0');
+  return `${weekday}, ${dd}/${mm}/${year}`;
 }

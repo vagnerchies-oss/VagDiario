@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   Award,
   Calendar,
+  CalendarRange,
+  Camera,
   Edit3,
   Lightbulb,
   Search,
@@ -28,8 +30,12 @@ const PAGE_SIZE = 15;
 
 export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps) {
   const [query, setQuery] = useState('');
-  const [showCalendar, setShowCalendar] = useState(false);
-  const [filterDate, setFilterDate] = useState('');
+  const [showDateRange, setShowDateRange] = useState(false);
+  const [calendarTarget, setCalendarTarget] = useState<'from' | 'to' | null>(null);
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [onlyWithPhotos, setOnlyWithPhotos] = useState(false);
+  const [onlyWithLearning, setOnlyWithLearning] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string | undefined>(undefined);
   const [selectedPlaceId, setSelectedPlaceId] = useState<string | undefined>(undefined);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -42,10 +48,10 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
     () =>
       filterTimelineDays(vault, {
         query,
-        dateFrom: filterDate || undefined,
-        dateTo: filterDate || undefined,
+        dateFrom: dateFrom || undefined,
+        dateTo: dateTo || undefined,
       }),
-    [vault, query, filterDate],
+    [vault, query, dateFrom, dateTo],
   );
 
   const metrics = useMemo(
@@ -53,21 +59,32 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
     [allDaysInPeriod, vault.places],
   );
 
-  // Timeline feed shows days with Photos and/or Aprendizado do Dia by default
+  // Timeline feed shows days with Photos and/or Aprendizado do Dia
   const filteredDays = useMemo(
     () =>
       filterTimelineDays(
         vault,
         {
           query,
-          dateFrom: filterDate || undefined,
-          dateTo: filterDate || undefined,
+          dateFrom: dateFrom || undefined,
+          dateTo: dateTo || undefined,
+          onlyWithPhotos,
+          onlyWithLearning,
           category: selectedCategory,
           placeId: selectedPlaceId,
         },
         true,
       ),
-    [vault, query, filterDate, selectedCategory, selectedPlaceId],
+    [
+      vault,
+      query,
+      dateFrom,
+      dateTo,
+      onlyWithPhotos,
+      onlyWithLearning,
+      selectedCategory,
+      selectedPlaceId,
+    ],
   );
 
   const visibleDays = useMemo(
@@ -123,7 +140,10 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
 
   const clearAllFilters = () => {
     setQuery('');
-    setFilterDate('');
+    setDateFrom('');
+    setDateTo('');
+    setOnlyWithPhotos(false);
+    setOnlyWithLearning(false);
     setSelectedCategory(undefined);
     setSelectedPlaceId(undefined);
     setVisibleCount(PAGE_SIZE);
@@ -131,7 +151,10 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
 
   const hasActiveFilters =
     Boolean(query.trim()) ||
-    Boolean(filterDate) ||
+    Boolean(dateFrom) ||
+    Boolean(dateTo) ||
+    onlyWithPhotos ||
+    onlyWithLearning ||
     Boolean(selectedCategory) ||
     Boolean(selectedPlaceId);
 
@@ -155,43 +178,92 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
           </div>
           <button
             type="button"
-            onClick={() => setShowCalendar(true)}
-            aria-label="Pesquisar por data no calendário"
+            onClick={() => setShowDateRange((v) => !v)}
+            aria-label="Filtrar por intervalo de datas"
             className={`p-2 rounded-xl border ${
-              filterDate
+              showDateRange || dateFrom || dateTo
                 ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
                 : 'bg-slate-950 border-slate-700 text-slate-300'
             }`}
           >
-            <Calendar className="w-4 h-4" />
+            <CalendarRange className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Filter Chips: Todos + active date/metric indicator */}
+        {showDateRange && (
+          <div className="grid grid-cols-2 gap-2 pt-0.5">
+            <button
+              type="button"
+              onClick={() => setCalendarTarget('from')}
+              className="flex items-center justify-between gap-2 rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-left"
+            >
+              <span className="text-slate-400">
+                De:{' '}
+                <strong className="text-slate-100 font-medium">
+                  {dateFrom ? formatDatePtBr(dateFrom) : 'Início'}
+                </strong>
+              </span>
+              <Calendar className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setCalendarTarget('to')}
+              className="flex items-center justify-between gap-2 rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-left"
+            >
+              <span className="text-slate-400">
+                Até:{' '}
+                <strong className="text-slate-100 font-medium">
+                  {dateTo ? formatDatePtBr(dateTo) : 'Fim'}
+                </strong>
+              </span>
+              <Calendar className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+            </button>
+          </div>
+        )}
+
+        {/* Quick Filter Chips: Com Fotos + Com Aprendizado */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
           <button
             type="button"
-            onClick={clearAllFilters}
-            className={`shrink-0 text-[11px] font-medium px-3 py-1 rounded-lg border ${
-              !hasActiveFilters
-                ? 'bg-amber-500/20 border-amber-400 text-amber-200'
-                : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+            onClick={() => {
+              setOnlyWithPhotos((v) => !v);
+              setVisibleCount(PAGE_SIZE);
+            }}
+            className={`shrink-0 flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-lg border ${
+              onlyWithPhotos
+                ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
+                : 'bg-slate-950 border-slate-800 text-slate-300'
             }`}
           >
-            Todos
+            <Camera className="w-3 h-3" />
+            <span>Com Fotos</span>
           </button>
 
-          {filterDate && (
+          <button
+            type="button"
+            onClick={() => {
+              setOnlyWithLearning((v) => !v);
+              setVisibleCount(PAGE_SIZE);
+            }}
+            className={`shrink-0 flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-lg border ${
+              onlyWithLearning
+                ? 'bg-amber-500/20 border-amber-500/50 text-amber-300'
+                : 'bg-slate-950 border-slate-800 text-slate-300'
+            }`}
+          >
+            <Lightbulb className="w-3 h-3" />
+            <span>Com Aprendizado</span>
+          </button>
+
+          {hasActiveFilters && (
             <button
               type="button"
-              onClick={() => {
-                setFilterDate('');
-                setVisibleCount(PAGE_SIZE);
-              }}
-              className="shrink-0 flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/35 text-amber-200"
+              onClick={clearAllFilters}
+              className="shrink-0 flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300"
             >
-              <span className="capitalize">{formatDatePtBr(filterDate)}</span>
               <X className="w-3 h-3" />
+              <span>Limpar</span>
             </button>
           )}
         </div>
@@ -378,21 +450,29 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
         )}
       </div>
 
-      {showCalendar && (
+      {calendarTarget && (
         <CalendarModal
           vault={vault}
-          selectedDate={filterDate || undefined}
+          selectedDate={calendarTarget === 'from' ? dateFrom || undefined : dateTo || undefined}
           highlightsOnly
-          title="Filtrar Timeline por Data"
+          title={calendarTarget === 'from' ? 'Data Inicial (De)' : 'Data Final (Até)'}
           onSelectDate={(date) => {
-            setFilterDate(date);
+            if (calendarTarget === 'from') {
+              setDateFrom(date);
+            } else {
+              setDateTo(date);
+            }
             setVisibleCount(PAGE_SIZE);
           }}
           onClearDate={() => {
-            setFilterDate('');
+            if (calendarTarget === 'from') {
+              setDateFrom('');
+            } else {
+              setDateTo('');
+            }
             setVisibleCount(PAGE_SIZE);
           }}
-          onClose={() => setShowCalendar(false)}
+          onClose={() => setCalendarTarget(null)}
         />
       )}
 
