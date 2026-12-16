@@ -12,6 +12,83 @@ function normalizeForMatch(value: string): string {
     .toLowerCase();
 }
 
+const ACCENT_GROUPS: Record<string, string> = {
+  a: '[aáàâãä]',
+  e: '[eéèêë]',
+  i: '[iíìîï]',
+  o: '[oóòôõö]',
+  u: '[uúùûü]',
+  c: '[cç]',
+  n: '[nñ]',
+};
+
+function toAccentInsensitivePattern(value: string): string {
+  const base = normalizeForMatch(value);
+  let out = '';
+  for (const ch of base) {
+    out += ACCENT_GROUPS[ch] ?? escapeRegex(ch);
+  }
+  return out;
+}
+
+export interface TextSegment {
+  text: string;
+  kind: 'plain' | 'restaurant' | 'city';
+}
+
+export function tokenizeTextWithPlaces(
+  rawText: string,
+  places: Record<string, Place>,
+): TextSegment[] {
+  if (!rawText) return [];
+
+  const allPlaces = Object.values(places).sort((a, b) => b.name.length - a.name.length);
+  if (allPlaces.length === 0) {
+    return [{ text: rawText, kind: 'plain' }];
+  }
+
+  const placeTypeByKey = new Map<string, 'restaurant' | 'city'>();
+  const patterns: string[] = [];
+
+  for (const place of allPlaces) {
+    const prefix = place.type === 'restaurant' ? '@' : '#';
+    const key = `${prefix}${normalizeForMatch(place.name)}`;
+    if (!placeTypeByKey.has(key)) {
+      placeTypeByKey.set(key, place.type);
+      patterns.push(`${escapeRegex(prefix)}${toAccentInsensitivePattern(place.name)}`);
+    }
+  }
+
+  const combined = new RegExp(
+    `(^|\\s|[([{"'])(${patterns.join('|')})(?=$|\\s|[.,;:!?)\\]}"'])`,
+    'gi',
+  );
+
+  const segments: TextSegment[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = combined.exec(rawText)) !== null) {
+    const leading = match[1];
+    const mention = match[2];
+    const mentionStart = match.index + leading.length;
+
+    if (mentionStart > lastIndex) {
+      segments.push({ text: rawText.slice(lastIndex, mentionStart), kind: 'plain' });
+    }
+
+    const kind = placeTypeByKey.get(normalizeForMatch(mention)) ?? 'plain';
+    segments.push({ text: mention, kind });
+    lastIndex = mentionStart + mention.length;
+  }
+
+  if (lastIndex < rawText.length) {
+    segments.push({ text: rawText.slice(lastIndex), kind: 'plain' });
+  }
+
+  return segments;
+}
+
 export function splitRawTextIntoTopicStrings(rawText: string): string[] {
   return rawText
     .split(/\r?\n/)

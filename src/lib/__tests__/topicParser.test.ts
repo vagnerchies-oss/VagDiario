@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../types/diary';
-import { ensureCompletedPlaces, parseDayTopics, splitRawTextIntoTopicStrings } from '../topicParser';
+import {
+  ensureCompletedPlaces,
+  parseDayTopics,
+  splitRawTextIntoTopicStrings,
+  tokenizeTextWithPlaces,
+} from '../topicParser';
 
 const places: Record<string, Place> = {
   r1: {
@@ -58,5 +63,17 @@ describe('topicParser', () => {
     // Does not duplicate on re-run
     const secondRun = ensureCompletedPlaces(raw, nextPlaces);
     expect(secondRun.addedCount).toBe(0);
+  });
+
+  it('tokenizes registered @Local and #City mentions preserving exact text', () => {
+    const raw = 'Fui no @fogo de chao em #Sao Paulo!';
+    const segments = tokenizeTextWithPlaces(raw, places);
+    expect(segments).toEqual([
+      { text: 'Fui no ', kind: 'plain' },
+      { text: '@fogo de chao', kind: 'restaurant' },
+      { text: ' em ', kind: 'plain' },
+      { text: '#Sao Paulo', kind: 'city' },
+      { text: '!', kind: 'plain' },
+    ]);
   });
 });

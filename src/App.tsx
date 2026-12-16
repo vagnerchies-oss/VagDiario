@@ -181,22 +181,25 @@ export function App() {
     return json;
   };
 
-  const handleAttachPhotos = async (date: string, files: FileList) => {
+  const handleAttachPhotos = async (
+    date: string,
+    items: Array<{ file: File; note?: string; tag?: string }>,
+  ) => {
     if (!vault || !cryptoKey) return;
     const existingDay = vault.days[date];
     const existingIds = existingDay?.photoIds ?? [];
     const remainingSlots = Math.max(0, 3 - existingIds.length);
     if (remainingSlots === 0) return;
 
-    const filesToProcess = Array.from(files).slice(0, remainingSlots);
+    const itemsToProcess = items.slice(0, remainingSlots);
     setAttachingPhotos(true);
     try {
       const nowIso = new Date().toISOString();
       const newIds: string[] = [];
       const newPhotos: DecryptedPhoto[] = [];
 
-      for (const file of filesToProcess) {
-        const compressed = await compressImageFile(file);
+      for (const item of itemsToProcess) {
+        const compressed = await compressImageFile(item.file);
         const photo: DecryptedPhoto = {
           id: crypto.randomUUID(),
           date,
@@ -204,6 +207,8 @@ export function App() {
           width: compressed.width,
           height: compressed.height,
           sizeBytes: compressed.sizeBytes,
+          note: item.note?.trim() || undefined,
+          tag: item.tag?.trim() || undefined,
           createdAt: nowIso,
         };
         await saveEncryptedPhoto(cryptoKey, photo);
@@ -234,6 +239,20 @@ export function App() {
     } finally {
       setAttachingPhotos(false);
     }
+  };
+
+  const handleUpdatePhotoMeta = async (photoId: string, note: string, tag: string) => {
+    if (!cryptoKey) return;
+    const existing = dayPhotos.find((p) => p.id === photoId);
+    if (!existing) return;
+
+    const updated: DecryptedPhoto = {
+      ...existing,
+      note: note.trim() || undefined,
+      tag: tag.trim() || undefined,
+    };
+    await saveEncryptedPhoto(cryptoKey, updated);
+    setDayPhotos((prev) => prev.map((p) => (p.id === photoId ? updated : p)));
   };
 
   const handleDeletePhoto = async (date: string, photoId: string) => {
@@ -492,6 +511,7 @@ export function App() {
             saveStatus={saveStatus}
             photos={dayPhotos}
             onAttachPhotos={handleAttachPhotos}
+            onUpdatePhotoMeta={handleUpdatePhotoMeta}
             onDeletePhoto={handleDeletePhoto}
             attachingPhotos={attachingPhotos}
             showBackupReminder={!reminderDismissed && shouldShowBackupReminder(vault)}

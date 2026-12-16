@@ -31,6 +31,8 @@ export interface DecryptedPhoto {
   width: number;
   height: number;
   sizeBytes: number;
+  note?: string;
+  tag?: string;
   createdAt: string;
 }
 

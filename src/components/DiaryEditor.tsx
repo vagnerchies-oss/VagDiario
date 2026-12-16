@@ -14,6 +14,7 @@ import {
 import type { DayEntry, DecryptedPhoto, Place, PlaceType, VaultData } from '../types/diary';
 import { addDaysIso, formatDatePtBr, getTodayIso } from '../lib/dateUtils';
 import { QUICK_CATEGORIES } from '../lib/categories';
+import { tokenizeTextWithPlaces } from '../lib/topicParser';
 import { HistoryAndSearchModal } from './HistoryAndSearchModal';
 import {
   buildPhraseFrequencyMap,
@@ -21,6 +22,13 @@ import {
   getAutocompleteSuggestions,
   type AutocompleteSuggestion,
 } from '../lib/autocomplete';
+
+interface PendingPhotoItem {
+  file: File;
+  previewUrl: string;
+  tag: string;
+  note: string;
+}
 
 interface DiaryEditorProps {
   vault: VaultData;
@@ -30,7 +38,11 @@ interface DiaryEditorProps {
   onUpdateLearning: (date: string, learningOfTheDay: string) => void;
   onOpenNewPlace: (type: PlaceType, initialName: string, onCreatedInsert: (symbolName: string) => void) => void;
   photos: DecryptedPhoto[];
-  onAttachPhotos: (date: string, files: FileList) => Promise<void>;
+  onAttachPhotos: (
+    date: string,
+    items: Array<{ file: File; note?: string; tag?: string }>,
+  ) => Promise<void>;
+  onUpdatePhotoMeta: (photoId: string, note: string, tag: string) => Promise<void>;
   onDeletePhoto: (date: string, photoId: string) => Promise<void>;
   attachingPhotos?: boolean;
   saveStatus: 'saved' | 'saving';
@@ -48,6 +60,7 @@ export function DiaryEditor({
   onOpenNewPlace,
   photos,
   onAttachPhotos,
+  onUpdatePhotoMeta,
   onDeletePhoto,
   attachingPhotos = false,
   saveStatus,
@@ -56,17 +69,44 @@ export function DiaryEditor({
   onDismissBackupReminder,
 }: DiaryEditorProps) {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const backdropRef = useRef<HTMLDivElement | null>(null);
   const [cursorPos, setCursorPos] = useState(0);
   const [showSuggestions, setShowSuggestions] = useState(true);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [previewPhoto, setPreviewPhoto] = useState<DecryptedPhoto | null>(null);
+  const [editPhotoTag, setEditPhotoTag] = useState('');
+  const [editPhotoNote, setEditPhotoNote] = useState('');
+  const [pendingPhotos, setPendingPhotos] = useState<PendingPhotoItem[]>([]);
 
-  const handlePhotoInputChange = async (e: ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (files && files.length > 0) {
-      await onAttachPhotos(selectedDate, files);
+      const remaining = Math.max(0, 3 - photos.length);
+      const selected = Array.from(files).slice(0, remaining);
+      setPendingPhotos(
+        selected.map((file) => ({
+          file,
+          previewUrl: URL.createObjectURL(file),
+          tag: '',
+          note: '',
+        })),
+      );
     }
     e.target.value = '';
+  };
+
+  const closePendingPhotos = () => {
+    pendingPhotos.forEach((p) => URL.revokeObjectURL(p.previewUrl));
+    setPendingPhotos([]);
+  };
+
+  const handleConfirmAttachPhotos = async () => {
+    if (pendingPhotos.length === 0) return;
+    await onAttachPhotos(
+      selectedDate,
+      pendingPhotos.map((p) => ({ file: p.file, note: p.note, tag: p.tag })),
+    );
+    closePendingPhotos();
   };
 
   const dayEntry: DayEntry | undefined = vault.days[selectedDate];
@@ -76,6 +116,10 @@ export function DiaryEditor({
   const todayIso = getTodayIso();
 
   const phraseFreq = useMemo(() => buildPhraseFrequencyMap(vault.days), [vault.days]);
+  const highlightedSegments = useMemo(
+    () => tokenizeTextWithPlaces(rawText, vault.places),
+    [rawText, vault.places],
+  );
 
   const acContext = useMemo(
     () => (showSuggestions ? detectAutocompleteContext(rawText, cursorPos) : null),
@@ -351,29 +395,62 @@ export function DiaryEditor({
 
       {/* Large Continuous Daily Text Box + Aprendizado do Dia */}
       <div className="flex-1 flex flex-col gap-2.5 p-3 min-h-0">
-        <textarea
-          ref={textareaRef}
-          value={rawText}
-          onChange={(e) => {
-            onUpdateDayText(selectedDate, e.target.value);
-            setCursorPos(e.target.selectionStart ?? e.target.value.length);
-            setShowSuggestions(true);
-          }}
-          onClick={(e) => {
-            setCursorPos(e.currentTarget.selectionStart ?? 0);
-            setShowSuggestions(true);
-          }}
-          onKeyUp={(e) => {
-            setCursorPos(e.currentTarget.selectionStart ?? 0);
-          }}
-          onBlur={() => {
-            onUpdateDayText(selectedDate, rawText, true);
-          }}
-          placeholder={
-            'Escreva seus tópicos do dia sem ordem fixa...\n\nCada linha vira um tópico separado para o Power BI.\nUse @ para locais e # para cidades.'
-          }
-          className="flex-1 w-full resize-none bg-slate-900/40 border border-slate-800/80 rounded-2xl p-3.5 text-base leading-relaxed text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-amber-500/60"
-        />
+        <div className="relative flex-1 min-h-0 rounded-2xl bg-slate-900/40 border border-slate-800/80 focus-within:border-amber-500/60 overflow-hidden">
+          <div
+            ref={backdropRef}
+            aria-hidden="true"
+            className="absolute inset-0 p-3.5 text-base leading-relaxed whitespace-pre-wrap break-words overflow-y-auto pointer-events-none text-slate-100"
+          >
+            {highlightedSegments.map((seg, idx) =>
+              seg.kind === 'restaurant' ? (
+                <span
+                  key={idx}
+                  className="rounded-sm ring-1 ring-amber-400/75 bg-amber-500/15 text-amber-200"
+                >
+                  {seg.text}
+                </span>
+              ) : seg.kind === 'city' ? (
+                <span
+                  key={idx}
+                  className="rounded-sm ring-1 ring-sky-400/75 bg-sky-500/15 text-sky-200"
+                >
+                  {seg.text}
+                </span>
+              ) : (
+                <span key={idx}>{seg.text}</span>
+              ),
+            )}
+            {rawText.endsWith('\n') ? '\n ' : ''}
+          </div>
+          <textarea
+            ref={textareaRef}
+            value={rawText}
+            onScroll={(e) => {
+              if (backdropRef.current) {
+                backdropRef.current.scrollTop = e.currentTarget.scrollTop;
+              }
+            }}
+            onChange={(e) => {
+              onUpdateDayText(selectedDate, e.target.value);
+              setCursorPos(e.target.selectionStart ?? e.target.value.length);
+              setShowSuggestions(true);
+            }}
+            onClick={(e) => {
+              setCursorPos(e.currentTarget.selectionStart ?? 0);
+              setShowSuggestions(true);
+            }}
+            onKeyUp={(e) => {
+              setCursorPos(e.currentTarget.selectionStart ?? 0);
+            }}
+            onBlur={() => {
+              onUpdateDayText(selectedDate, rawText, true);
+            }}
+            placeholder={
+              'Escreva seus tópicos do dia sem ordem fixa...\n\nCada linha vira um tópico separado para o Power BI.\nUse @ para locais e # para cidades.'
+            }
+            className="relative w-full h-full resize-none bg-transparent p-3.5 text-base leading-relaxed text-transparent caret-slate-100 placeholder:text-slate-600 focus:outline-none selection:bg-amber-500/30"
+          />
+        </div>
 
         <div className="shrink-0 bg-amber-500/5 border border-amber-500/25 rounded-2xl p-2.5 space-y-1">
           <label className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-300">
@@ -395,14 +472,23 @@ export function DiaryEditor({
               <div key={photo.id} className="relative shrink-0">
                 <button
                   type="button"
-                  onClick={() => setPreviewPhoto(photo)}
-                  className="block w-14 h-14 rounded-xl overflow-hidden border border-slate-700"
+                  onClick={() => {
+                    setPreviewPhoto(photo);
+                    setEditPhotoTag(photo.tag ?? '');
+                    setEditPhotoNote(photo.note ?? '');
+                  }}
+                  className="relative block w-14 h-14 rounded-xl overflow-hidden border border-slate-700"
                 >
                   <img
                     src={photo.dataUrl}
-                    alt="Foto do dia"
+                    alt={photo.note || 'Foto do dia'}
                     className="w-full h-full object-cover"
                   />
+                  {(photo.tag || photo.note) && (
+                    <span className="absolute bottom-0 inset-x-0 bg-black/70 text-[9px] text-amber-300 px-1 truncate text-center">
+                      {photo.tag || photo.note}
+                    </span>
+                  )}
                 </button>
                 <button
                   type="button"
@@ -451,10 +537,108 @@ export function DiaryEditor({
         />
       )}
 
+      {pendingPhotos.length > 0 && (
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-t-2xl sm:rounded-2xl p-4 max-h-[88vh] flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold text-slate-100">
+                Anexar {pendingPhotos.length} {pendingPhotos.length === 1 ? 'foto' : 'fotos'}
+              </h2>
+              <button
+                type="button"
+                onClick={closePendingPhotos}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto space-y-3 pr-0.5">
+              {pendingPhotos.map((item, idx) => (
+                <div
+                  key={item.previewUrl}
+                  className="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2.5"
+                >
+                  <div className="flex items-start gap-3">
+                    <img
+                      src={item.previewUrl}
+                      alt={`Prévia ${idx + 1}`}
+                      className="w-16 h-16 rounded-lg object-cover shrink-0 border border-slate-700"
+                    />
+                    <div className="flex-1 space-y-2">
+                      <input
+                        type="text"
+                        value={item.tag}
+                        onChange={(e) =>
+                          setPendingPhotos((prev) =>
+                            prev.map((p, i) => (i === idx ? { ...p, tag: e.target.value } : p)),
+                          )
+                        }
+                        placeholder="TAG opcional (ex.: Viagem, Família, Filme)"
+                        className="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
+                      />
+                      <input
+                        type="text"
+                        value={item.note}
+                        onChange={(e) =>
+                          setPendingPhotos((prev) =>
+                            prev.map((p, i) => (i === idx ? { ...p, note: e.target.value } : p)),
+                          )
+                        }
+                        placeholder="Observação opcional sobre a foto..."
+                        className="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 overflow-x-auto">
+                    {QUICK_CATEGORIES.map((cat) => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() =>
+                          setPendingPhotos((prev) =>
+                            prev.map((p, i) => (i === idx ? { ...p, tag: cat.label } : p)),
+                          )
+                        }
+                        className={`shrink-0 text-[10px] px-2 py-0.5 rounded-md border ${
+                          item.tag === cat.label
+                            ? 'bg-amber-500/20 border-amber-500 text-amber-300'
+                            : 'bg-slate-900 border-slate-800 text-slate-400'
+                        }`}
+                      >
+                        {cat.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex gap-2 pt-1">
+              <button
+                type="button"
+                onClick={closePendingPhotos}
+                className="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={attachingPhotos}
+                onClick={handleConfirmAttachPhotos}
+                className="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold disabled:opacity-50"
+              >
+                {attachingPhotos ? 'Salvando...' : 'Salvar foto(s)'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {previewPhoto && (
         <div
           onClick={() => setPreviewPhoto(null)}
-          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-4 gap-3"
         >
           <button
             type="button"
@@ -465,9 +649,39 @@ export function DiaryEditor({
           </button>
           <img
             src={previewPhoto.dataUrl}
-            alt="Visualização da foto"
-            className="max-w-full max-h-[85vh] rounded-xl object-contain"
+            alt={previewPhoto.note || 'Visualização da foto'}
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-full max-h-[62vh] rounded-xl object-contain"
           />
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2"
+          >
+            <input
+              type="text"
+              value={editPhotoTag}
+              onChange={(e) => setEditPhotoTag(e.target.value)}
+              placeholder="TAG da foto (opcional)"
+              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
+            />
+            <input
+              type="text"
+              value={editPhotoNote}
+              onChange={(e) => setEditPhotoNote(e.target.value)}
+              placeholder="Observação da foto (opcional)"
+              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
+            />
+            <button
+              type="button"
+              onClick={async () => {
+                await onUpdatePhotoMeta(previewPhoto.id, editPhotoNote, editPhotoTag);
+                setPreviewPhoto(null);
+              }}
+              className="w-full py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-semibold"
+            >
+              Salvar TAG / Observação
+            </button>
+          </div>
         </div>
       )}
     </div>
