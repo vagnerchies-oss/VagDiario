@@ -1,0 +1,178 @@
+import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { Lock, ShieldCheck, Upload } from 'lucide-react';
+
+interface LockScreenProps {
+  hasVault: boolean;
+  onCreateVault: (password: string) => Promise<void>;
+  onUnlockVault: (password: string) => Promise<boolean>;
+  onRestoreBackup: (backupJson: string, password: string) => Promise<void>;
+}
+
+export function LockScreen({
+  hasVault,
+  onCreateVault,
+  onUnlockVault,
+  onRestoreBackup,
+}: LockScreenProps) {
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [pendingBackupJson, setPendingBackupJson] = useState<string | null>(null);
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+
+    if (!password) {
+      setError('Digite sua senha.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      if (pendingBackupJson) {
+        await onRestoreBackup(pendingBackupJson, password);
+        return;
+      }
+
+      if (!hasVault) {
+        if (password.length < 4) {
+          setError('Use pelo menos 4 caracteres na senha.');
+          setLoading(false);
+          return;
+        }
+        if (password !== confirmPassword) {
+          setError('As senhas não conferem.');
+          setLoading(false);
+          return;
+        }
+        await onCreateVault(password);
+      } else {
+        const ok = await onUnlockVault(password);
+        if (!ok) {
+          setError('Senha incorreta.');
+        }
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao acessar o cofre local.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      setPendingBackupJson(text);
+      setError(null);
+    } catch {
+      setError('Não foi possível ler o arquivo de backup.');
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center px-5 py-8">
+      <div className="w-full max-w-sm mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+        <div className="flex items-center gap-3 mb-5">
+          <div className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+            {hasVault ? <Lock className="w-5 h-5" /> : <ShieldCheck className="w-5 h-5" />}
+          </div>
+          <div>
+            <h1 className="text-xl font-bold tracking-tight">VagDiário</h1>
+            <p className="text-xs text-slate-400">
+              {pendingBackupJson
+                ? 'Restaurar backup criptografado'
+                : hasVault
+                  ? 'Desbloqueie seu diário local'
+                  : 'Crie sua senha de criptografia local'}
+            </p>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              {pendingBackupJson ? 'Senha do backup' : 'Senha local'}
+            </label>
+            <input
+              type="password"
+              autoFocus
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Digite sua senha"
+              className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-base text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
+            />
+          </div>
+
+          {!hasVault && !pendingBackupJson && (
+            <div>
+              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                Confirmar senha
+              </label>
+              <input
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Repita sua senha"
+                className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-base text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
+              />
+            </div>
+          )}
+
+          {error && (
+            <p className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-lg px-3 py-2">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 disabled:opacity-50 text-slate-950 font-semibold py-2.5 text-sm transition-colors"
+          >
+            {loading
+              ? 'Processando...'
+              : pendingBackupJson
+                ? 'Restaurar e Abrir'
+                : hasVault
+                  ? 'Desbloquear'
+                  : 'Criar Diário Criptografado'}
+          </button>
+        </form>
+
+        <div className="mt-5 pt-4 border-t border-slate-800">
+          {pendingBackupJson ? (
+            <button
+              type="button"
+              onClick={() => {
+                setPendingBackupJson(null);
+                setError(null);
+              }}
+              className="w-full text-xs text-slate-400 hover:text-slate-200 py-1"
+            >
+              Cancelar restauração
+            </button>
+          ) : (
+            <label className="flex items-center justify-center gap-2 text-xs text-slate-400 hover:text-amber-400 cursor-pointer py-1">
+              <Upload className="w-3.5 h-3.5" />
+              <span>Restaurar de um arquivo de backup (.json)</span>
+              <input
+                type="file"
+                accept=".json,application/json"
+                onChange={handleFileChange}
+                className="hidden"
+              />
+            </label>
+          )}
+        </div>
+
+        <p className="mt-4 text-[11px] text-slate-500 text-center leading-relaxed">
+          Seus dados ficam 100% no seu celular, criptografados com AES-256-GCM. Não há recuperação de senha sem backup.
+        </p>
+      </div>
+    </div>
+  );
+}
