@@ -11,7 +11,6 @@ import {
 } from 'lucide-react';
 import type { DecryptedPhoto, VaultData } from '../types/diary';
 import { formatDatePtBr } from '../lib/dateUtils';
-import { tokenizeTextWithPlaces } from '../lib/topicParser';
 import { loadEncryptedPhotosByIds } from '../lib/storage';
 import {
   computeTimelineMetrics,
@@ -41,35 +40,38 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
   const [photosById, setPhotosById] = useState<Record<string, DecryptedPhoto>>({});
   const [lightboxPhoto, setLightboxPhoto] = useState<DecryptedPhoto | null>(null);
 
-  // Base days filtered by search/date (used for metrics so clicking a metric keeps other metrics visible)
-  const baseFilteredDays = useMemo(
+  // All recorded days used for automatic metrics across the period
+  const allDaysInPeriod = useMemo(
     () =>
       filterTimelineDays(vault, {
         query,
         dateFrom: dateFrom || undefined,
         dateTo: dateTo || undefined,
-        onlyWithPhotos,
-        onlyWithLearning,
       }),
-    [vault, query, dateFrom, dateTo, onlyWithPhotos, onlyWithLearning],
+    [vault, query, dateFrom, dateTo],
   );
 
   const metrics = useMemo(
-    () => computeTimelineMetrics(baseFilteredDays, vault.places, 12),
-    [baseFilteredDays, vault.places],
+    () => computeTimelineMetrics(allDaysInPeriod, vault.places, 12),
+    [allDaysInPeriod, vault.places],
   );
 
+  // Timeline feed shows only days with Photos and/or Aprendizado do Dia
   const filteredDays = useMemo(
     () =>
-      filterTimelineDays(vault, {
-        query,
-        dateFrom: dateFrom || undefined,
-        dateTo: dateTo || undefined,
-        onlyWithPhotos,
-        onlyWithLearning,
-        category: selectedCategory,
-        placeId: selectedPlaceId,
-      }),
+      filterTimelineDays(
+        vault,
+        {
+          query,
+          dateFrom: dateFrom || undefined,
+          dateTo: dateTo || undefined,
+          onlyWithPhotos,
+          onlyWithLearning,
+          category: selectedCategory,
+          placeId: selectedPlaceId,
+        },
+        true,
+      ),
     [
       vault,
       query,
@@ -307,7 +309,7 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
         {/* Timeline Cards */}
         {visibleDays.length === 0 ? (
           <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400 leading-relaxed">
-            Nenhum dia encontrado com os filtros atuais.
+            Nenhuma foto ou aprendizado encontrado com os filtros atuais.
           </div>
         ) : (
           <div className="space-y-3">
@@ -351,44 +353,6 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
                       <span>Editar</span>
                     </button>
                   </div>
-
-                  {/* Day Topics */}
-                  {day.topics.length > 0 && (
-                    <ul className="space-y-1.5">
-                      {day.topics.map((topic) => {
-                        const segments = tokenizeTextWithPlaces(topic.text, vault.places);
-                        return (
-                          <li
-                            key={topic.id}
-                            className="text-sm text-slate-100 leading-relaxed flex items-start gap-2"
-                          >
-                            <span className="text-amber-500/70 mt-1 text-xs">•</span>
-                            <span className="flex-1 break-words">
-                              {segments.map((seg, idx) =>
-                                seg.kind === 'restaurant' ? (
-                                  <span
-                                    key={idx}
-                                    className="rounded-sm ring-1 ring-amber-400/75 bg-amber-500/15 text-amber-200"
-                                  >
-                                    {seg.text}
-                                  </span>
-                                ) : seg.kind === 'city' ? (
-                                  <span
-                                    key={idx}
-                                    className="rounded-sm ring-1 ring-sky-400/75 bg-sky-500/15 text-sky-200"
-                                  >
-                                    {seg.text}
-                                  </span>
-                                ) : (
-                                  <span key={idx}>{seg.text}</span>
-                                ),
-                              )}
-                            </span>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
 
                   {/* Learning of the Day */}
                   {day.learningOfTheDay && day.learningOfTheDay.trim() !== '' && (

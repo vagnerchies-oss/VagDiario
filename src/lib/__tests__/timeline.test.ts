@@ -95,4 +95,33 @@ describe('timeline', () => {
       label: '1 dia em @CTG Trilha Serrana',
     });
   });
+
+  it('returns only days with photos or learnings when highlightsOnly is true', () => {
+    const vaultWithPlainDay: VaultData = {
+      ...sampleVault,
+      days: {
+        ...sampleVault.days,
+        '2026-12-16': {
+          date: '2026-12-16',
+          rawText: 'Apenas um tópico comum',
+          updatedAt: '2026-12-16T10:00:00Z',
+          topics: [
+            {
+              id: 't4',
+              date: '2026-12-16',
+              order: 1,
+              text: 'Apenas um tópico comum',
+              restaurantIds: [],
+              cityIds: [],
+              createdAt: '2026-12-16T10:00:00Z',
+              updatedAt: '2026-12-16T10:00:00Z',
+            },
+          ],
+        },
+      },
+    };
+
+    expect(filterTimelineDays(vaultWithPlainDay, {}, false)).toHaveLength(3);
+    expect(filterTimelineDays(vaultWithPlainDay, {}, true)).toHaveLength(2);
+  });
 });

@@ -33,15 +33,23 @@ export function isNonEmptyDay(day: DayEntry): boolean {
   );
 }
 
+export function isHighlightDay(day: DayEntry): boolean {
+  return (
+    Boolean(day.learningOfTheDay && day.learningOfTheDay.trim().length > 0) ||
+    (day.photoIds?.length ?? 0) > 0
+  );
+}
+
 export function filterTimelineDays(
   vault: VaultData,
   filters: TimelineFilters,
+  highlightsOnly = false,
 ): DayEntry[] {
   const normQuery = filters.query?.trim() ? normalize(filters.query.trim()) : '';
   const normCategory = filters.category?.trim() ? normalize(filters.category.trim()) : '';
 
   return Object.values(vault.days)
-    .filter(isNonEmptyDay)
+    .filter((day) => (highlightsOnly ? isHighlightDay(day) : isNonEmptyDay(day)))
     .filter((day) => {
       if (filters.dateFrom && day.date < filters.dateFrom) return false;
       if (filters.dateTo && day.date > filters.dateTo) return false;
