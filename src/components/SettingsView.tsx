@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
-import { Download, KeyRound, Lock, Plus, Shield, Tag, Trash2, Upload } from 'lucide-react';
+import { KeyRound, Plus, Tag } from 'lucide-react';
 import type { QuickCategory, VaultData } from '../types/diary';
 import { downloadTextFile } from '../lib/download';
 import { getTodayIso } from '../lib/dateUtils';
@@ -109,40 +109,37 @@ export function SettingsView({
   };
 
   return (
-    <div className="h-full overflow-y-auto px-3 pt-[max(1rem,env(safe-area-inset-top))] pb-4 space-y-4">
-      <section className="bg-slate-900/60 border border-white/[0.07] rounded-3xl p-4 flex items-center justify-between">
+    <div className="h-full overflow-y-auto px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-4 space-y-4">
+      <section className="bg-[#262830]/80 border border-white/[0.10] rounded-3xl p-4 flex items-center justify-between gap-2">
         <div>
-          <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
-            <Shield className="w-4 h-4 text-amber-400" />
-            Cofre Local
-          </h2>
-          <p className="text-xs text-slate-400 mt-1">
+          <h2 className="text-sm font-bold text-zinc-100">Cofre Local Criptografado</h2>
+          <p className="text-xs text-zinc-400 mt-1">
             {dayCount} dias · {topicCount} tópicos · {placeCount} locais · {photoCount} fotos
           </p>
         </div>
         <button
           type="button"
           onClick={onLock}
-          className="flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] text-xs font-semibold text-slate-200 active:scale-95 transition"
+          className="flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-white/[0.12] bg-[#2f313a] hover:bg-[#383b46] text-xs font-semibold text-zinc-100 active:scale-95 transition shrink-0"
         >
-          <Lock className="w-3.5 h-3.5" />
+          <span>🔒</span>
           <span>Bloquear</span>
         </button>
       </section>
 
-      <section className="bg-slate-900/60 border border-white/[0.07] rounded-3xl p-4 space-y-3">
-        <h2 className="text-sm font-bold text-slate-100">Backup Criptografado</h2>
-        <p className="text-xs text-slate-400 leading-relaxed">
-          Como seus dados ficam 100% no navegador do celular, faça backups periódicos para não perder registros ao trocar de aparelho.
+      <section className="bg-[#262830]/80 border border-white/[0.10] rounded-3xl p-4 space-y-3">
+        <h2 className="text-sm font-bold text-zinc-100">Backup Criptografado</h2>
+        <p className="text-xs text-zinc-400 leading-relaxed">
+          Lembrete automático após 14 dias sem backup.
         </p>
 
         {photoCount > 0 && (
-          <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+          <label className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
             <input
               type="checkbox"
               checked={includePhotosInBackup}
               onChange={(e) => setIncludePhotosInBackup(e.target.checked)}
-              className="rounded border-slate-700 bg-slate-950 text-amber-500"
+              className="rounded border-white/20 bg-[#1e1f26] text-violet-400"
             />
             <span>Incluir fotos comprimidas no backup</span>
           </label>
@@ -152,14 +149,14 @@ export function SettingsView({
           <button
             type="button"
             onClick={handleExportBackupClick}
-            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-amber-500 text-slate-950 text-xs font-semibold"
+            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl bg-violet-400 hover:bg-violet-300 text-[#1e1f26] text-xs font-semibold active:scale-95 transition"
           >
-            <Download className="w-3.5 h-3.5" />
+            <span>⬇</span>
             <span>Baixar Backup</span>
           </button>
 
-          <label className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold cursor-pointer">
-            <Upload className="w-3.5 h-3.5" />
+          <label className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl bg-[#2f313a] border border-white/[0.12] text-zinc-100 text-xs font-semibold cursor-pointer active:scale-95 transition">
+            <span>⬆</span>
             <span>Restaurar</span>
             <input
               type="file"
@@ -201,9 +198,9 @@ export function SettingsView({
         {backupError && <p className="text-xs text-rose-400">{backupError}</p>}
       </section>
 
-      <section className="bg-slate-900/60 border border-white/[0.07] rounded-3xl p-4 space-y-3">
-        <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
-          <KeyRound className="w-4 h-4 text-amber-400" />
+      <section className="bg-[#262830]/80 border border-white/[0.10] rounded-3xl p-4 space-y-3">
+        <h2 className="text-sm font-bold text-zinc-100 flex items-center gap-2">
+          <KeyRound className="w-4 h-4 text-violet-300" />
           Alterar Senha Local
         </h2>
 
@@ -213,33 +210,33 @@ export function SettingsView({
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
             placeholder="Senha atual"
-            className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs"
+            className="w-full rounded-xl bg-[#1e1f26] border border-white/[0.10] px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-violet-400"
           />
           <input
             type="password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             placeholder="Nova senha (mín. 8 caracteres)"
-            className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs"
+            className="w-full rounded-xl bg-[#1e1f26] border border-white/[0.10] px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-violet-400"
           />
           {pwdMessage && <p className="text-xs text-emerald-400">{pwdMessage}</p>}
           {pwdError && <p className="text-xs text-rose-400">{pwdError}</p>}
           <button
             type="submit"
-            className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-100"
+            className="w-full py-2.5 rounded-2xl bg-[#2f313a] hover:bg-[#383b46] border border-white/[0.10] text-xs font-semibold text-zinc-100 active:scale-[0.99] transition"
           >
             Atualizar Senha
           </button>
         </form>
       </section>
 
-      <section className="bg-slate-900/60 border border-white/[0.07] rounded-3xl p-4 space-y-3">
+      <section className="bg-[#262830]/80 border border-white/[0.10] rounded-3xl p-4 space-y-3">
         <div>
-          <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
-            <Tag className="w-4 h-4 text-amber-400" />
+          <h2 className="text-sm font-bold text-zinc-100 flex items-center gap-2">
+            <Tag className="w-4 h-4 text-violet-300" />
             Categorias Rápidas
           </h2>
-          <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">
+          <p className="text-[11px] text-zinc-400 mt-1 leading-relaxed">
             Adicione ou remova categorias dos atalhos. Categorias removidas continuam salvas como histórico nos tópicos e fotos anteriores.
           </p>
         </div>
@@ -266,11 +263,11 @@ export function SettingsView({
             value={newCategoryName}
             onChange={(e) => setNewCategoryName(e.target.value)}
             placeholder="Nova categoria (ex.: Viagem)"
-            className="flex-1 rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
+            className="flex-1 rounded-xl bg-[#1e1f26] border border-white/[0.10] px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-violet-400"
           />
           <button
             type="submit"
-            className="flex items-center gap-1 px-3 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-semibold shrink-0"
+            className="flex items-center gap-1 px-3.5 py-2 rounded-full bg-violet-400 hover:bg-violet-300 text-[#1e1f26] text-xs font-semibold shrink-0 active:scale-95 transition"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Adicionar</span>
@@ -280,7 +277,7 @@ export function SettingsView({
         {categoryError && <p className="text-xs text-rose-400">{categoryError}</p>}
 
         {pendingDeleteCategory && (
-          <div className="bg-rose-500/10 border border-rose-500/30 rounded-xl p-3 space-y-2">
+          <div className="bg-rose-500/10 border border-rose-500/30 rounded-2xl p-3 space-y-2">
             <p className="text-xs text-rose-200 leading-relaxed">
               Remover a categoria <strong>{pendingDeleteCategory.label}</strong> dos atalhos? Ela continuará salva como histórico nos tópicos e fotos onde já foi usada.
             </p>
@@ -288,7 +285,7 @@ export function SettingsView({
               <button
                 type="button"
                 onClick={() => setPendingDeleteCategory(null)}
-                className="flex-1 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300"
+                className="flex-1 py-1.5 rounded-xl bg-[#2f313a] text-xs text-zinc-300"
               >
                 Cancelar
               </button>
@@ -298,7 +295,7 @@ export function SettingsView({
                   onRemoveCategory(pendingDeleteCategory.id);
                   setPendingDeleteCategory(null);
                 }}
-                className="flex-1 py-1.5 rounded-lg bg-rose-500 text-white text-xs font-semibold"
+                className="flex-1 py-1.5 rounded-xl bg-rose-500 text-white text-xs font-semibold"
               >
                 Confirmar remoção
               </button>
@@ -310,16 +307,16 @@ export function SettingsView({
           {activeCategories.map((cat) => (
             <div
               key={cat.id}
-              className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs text-slate-200"
+              className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2f313a] border border-white/[0.10] text-xs text-zinc-200"
             >
               <span>{cat.label}</span>
               <button
                 type="button"
                 onClick={() => setPendingDeleteCategory(cat)}
                 aria-label={`Remover categoria ${cat.label}`}
-                className="text-slate-500 hover:text-rose-400"
+                className="text-zinc-400 hover:text-rose-400 font-bold leading-none"
               >
-                <Trash2 className="w-3.5 h-3.5" />
+                ×
               </button>
             </div>
           ))}

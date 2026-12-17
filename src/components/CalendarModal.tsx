@@ -75,14 +75,14 @@ export function CalendarModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-t-2xl sm:rounded-2xl p-4 space-y-3">
+    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="w-full max-w-sm bg-[#262830] border border-white/[0.10] rounded-t-3xl sm:rounded-3xl p-4 space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-slate-100">{title}</h2>
+          <h2 className="text-sm font-bold text-zinc-100">{title}</h2>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800"
+            className="p-1.5 rounded-full text-zinc-400 hover:text-zinc-100 hover:bg-[#2f313a]"
           >
             <X className="w-5 h-5" />
           </button>
@@ -93,24 +93,24 @@ export function CalendarModal({
             type="button"
             onClick={handlePrevMonth}
             aria-label="Mês anterior"
-            className="p-2 rounded-xl bg-slate-800 text-slate-200"
+            className="p-2 rounded-full bg-[#2f313a] text-zinc-200"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <span className="text-sm font-semibold capitalize text-slate-100">
+          <span className="text-sm font-semibold capitalize text-zinc-100">
             {monthLabel}
           </span>
           <button
             type="button"
             onClick={handleNextMonth}
             aria-label="Próximo mês"
-            className="p-2 rounded-xl bg-slate-800 text-slate-200"
+            className="p-2 rounded-full bg-[#2f313a] text-zinc-200"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-slate-400">
+        <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-zinc-400">
           {WEEKDAYS.map((w) => (
             <div key={w} className="py-1">
               {w}
@@ -143,27 +143,27 @@ export function CalendarModal({
                 }}
                 className={`relative h-10 rounded-xl text-xs font-medium flex flex-col items-center justify-center border transition-colors ${
                   isSelected
-                    ? 'bg-amber-500 border-amber-400 text-slate-950 font-bold'
+                    ? 'bg-violet-400 border-violet-300 text-[#1e1f26] font-bold'
                     : hasRecord
-                      ? 'bg-amber-500/15 border-amber-500/45 text-amber-200 font-semibold'
+                      ? 'bg-violet-400/15 border-violet-400/45 text-violet-200 font-semibold'
                       : isToday
-                        ? 'bg-slate-800 border-slate-600 text-slate-100'
-                        : 'bg-slate-950/60 border-slate-800/80 text-slate-400 hover:bg-slate-800'
+                        ? 'bg-[#2f313a] border-white/20 text-zinc-100'
+                        : 'bg-[#1e1f26]/60 border-white/[0.06] text-zinc-400 hover:bg-[#2f313a]'
                 }`}
               >
                 <span>{cell.day}</span>
                 {hasRecord && !isSelected && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 mt-0.5" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-violet-400 mt-0.5" />
                 )}
               </button>
             );
           })}
         </div>
 
-        <div className="flex items-center justify-between pt-2 border-t border-slate-800 text-[11px]">
-          <div className="flex items-center gap-2 text-slate-400">
+        <div className="flex items-center justify-between pt-2 border-t border-white/[0.08] text-[11px]">
+          <div className="flex items-center gap-2 text-zinc-400">
             <span className="inline-flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
+              <span className="w-2.5 h-2.5 rounded-full bg-violet-400" />
               Com registro
             </span>
           </div>
@@ -176,7 +176,7 @@ export function CalendarModal({
                   onClearDate();
                   onClose();
                 }}
-                className="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-medium"
+                className="px-2.5 py-1 rounded-full bg-[#2f313a] text-zinc-200 font-medium"
               >
                 Limpar
               </button>
@@ -187,7 +187,7 @@ export function CalendarModal({
                 onSelectDate(todayIso);
                 onClose();
               }}
-              className="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 font-semibold"
+              className="px-3 py-1 rounded-full bg-violet-400/20 text-violet-200 font-semibold"
             >
               Hoje
             </button>

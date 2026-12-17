@@ -74,10 +74,10 @@ export function LockScreen({
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center px-5 py-8">
-      <div className="w-full max-w-sm mx-auto bg-slate-900/70 backdrop-blur-xl border border-white/10 rounded-3xl p-6 shadow-2xl">
+    <div className="min-h-screen bg-[#1e1f26] text-zinc-100 flex flex-col justify-center px-5 py-8">
+      <div className="w-full max-w-sm mx-auto bg-[#262830]/90 backdrop-blur-xl border border-white/10 rounded-3xl p-6 shadow-2xl">
         <div className="flex items-center gap-3.5 mb-6">
-          <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-amber-400">
+          <div className="w-12 h-12 rounded-2xl bg-violet-400/15 border border-violet-400/30 flex items-center justify-center text-violet-300">
             {hasVault ? <Lock className="w-5 h-5" /> : <ShieldCheck className="w-5 h-5" />}
           </div>
           <div>
@@ -131,7 +131,7 @@ export function LockScreen({
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] disabled:opacity-50 text-slate-950 font-semibold py-3 text-sm transition"
+            className="w-full rounded-2xl bg-violet-400 hover:bg-violet-300 active:scale-[0.98] disabled:opacity-50 text-[#1e1f26] font-semibold py-3 text-sm transition"
           >
             {loading
               ? 'Processando...'

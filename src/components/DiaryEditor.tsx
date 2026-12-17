@@ -1,11 +1,7 @@
 import { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import {
-  Camera,
   ChevronLeft,
   ChevronRight,
-  Lightbulb,
-  MapPin,
-  Search,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -289,12 +285,12 @@ export function DiaryEditor({
   return (
     <div className="flex flex-col h-full">
       {/* Date Navigation Bar */}
-      <div className="flex items-center justify-between gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 bg-slate-900/50 backdrop-blur-md border-b border-white/[0.07]">
+      <div className="flex items-center justify-between gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 bg-[#262830]/80 backdrop-blur-md border-b border-white/[0.08]">
         <button
           type="button"
           onClick={() => onSelectDate(addDaysIso(selectedDate, -1))}
           aria-label="Dia anterior"
-          className="w-8 h-8 rounded-full border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] active:scale-95 flex items-center justify-center text-slate-200 transition"
+          className="w-8 h-8 rounded-full border border-white/[0.10] bg-[#2f313a] hover:bg-[#383b46] active:scale-95 flex items-center justify-center text-zinc-200 transition"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
@@ -303,10 +299,10 @@ export function DiaryEditor({
           <button
             type="button"
             onClick={() => setShowCalendarModal(true)}
-            className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/80 hover:bg-slate-800/80 active:scale-95 border border-white/[0.09] cursor-pointer transition"
+            className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#2f313a] hover:bg-[#383b46] active:scale-95 border border-white/[0.10] cursor-pointer transition"
           >
-            <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
-            <span className="text-xs font-semibold capitalize truncate">
+            <span className="w-2 h-2 rounded-full bg-violet-400 shrink-0" />
+            <span className="text-xs font-semibold capitalize truncate text-zinc-100">
               {formatDatePtBr(selectedDate)}
             </span>
           </button>
@@ -315,7 +311,7 @@ export function DiaryEditor({
             <button
               type="button"
               onClick={() => onSelectDate(todayIso)}
-              className="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/25 active:scale-95 transition"
+              className="text-xs font-semibold px-2.5 py-1 rounded-full bg-violet-400/15 text-violet-300 border border-violet-400/30 active:scale-95 transition"
             >
               Hoje
             </button>
@@ -328,15 +324,15 @@ export function DiaryEditor({
             onClick={() => setShowHistoryModal(true)}
             aria-label="Buscar e ver dias preenchidos"
             title="Buscar e ver dias preenchidos"
-            className="w-8 h-8 rounded-full border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] active:scale-95 flex items-center justify-center text-amber-400 transition"
+            className="w-8 h-8 rounded-full border border-white/[0.10] bg-[#2f313a] hover:bg-[#383b46] active:scale-95 flex items-center justify-center text-xs transition"
           >
-            <Search className="w-3.5 h-3.5" />
+            🔍
           </button>
           <button
             type="button"
             onClick={() => onSelectDate(addDaysIso(selectedDate, 1))}
             aria-label="Próximo dia"
-            className="w-8 h-8 rounded-full border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] active:scale-95 flex items-center justify-center text-slate-200 transition"
+            className="w-8 h-8 rounded-full border border-white/[0.10] bg-[#2f313a] hover:bg-[#383b46] active:scale-95 flex items-center justify-center text-zinc-200 transition"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -373,24 +369,23 @@ export function DiaryEditor({
       )}
 
       {/* Quick Action Bar */}
-      <div className="flex items-center justify-between px-4 py-2.5 bg-slate-950 border-b border-white/[0.05]">
+      <div className="flex items-center justify-between px-4 py-2.5 bg-[#1e1f26] border-b border-white/[0.06]">
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => insertTriggerAtCursor('@')}
-            className="flex items-center gap-1 text-xs font-medium px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 active:scale-95 transition"
+            className="flex items-center gap-1 text-xs font-medium px-3 py-1 rounded-full bg-violet-500/10 text-violet-300 border border-violet-400/70 active:scale-95 transition"
           >
-            <MapPin className="w-3.5 h-3.5" />
             <span>@ Local</span>
           </button>
           <label
-            className={`flex items-center gap-1 text-xs font-medium px-3 py-1 rounded-full border transition ${
+            className={`flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded-full border transition ${
               photos.length >= 3 || attachingPhotos
-                ? 'bg-white/[0.03] text-slate-500 border-white/[0.06] cursor-not-allowed'
-                : 'bg-white/[0.05] text-slate-200 border-white/[0.09] active:scale-95 cursor-pointer'
+                ? 'bg-[#262830] text-zinc-500 border-white/[0.06] cursor-not-allowed'
+                : 'bg-[#2f313a] text-zinc-200 border-white/[0.12] active:scale-95 cursor-pointer'
             }`}
           >
-            <Camera className="w-3.5 h-3.5" />
+            <span>📷</span>
             <span>{attachingPhotos ? '...' : `Foto ${photos.length}/3`}</span>
             <input
               type="file"
@@ -404,8 +399,8 @@ export function DiaryEditor({
         </div>
 
         <span
-          className={`text-[11px] font-medium ${
-            saveStatus === 'saving' ? 'text-amber-400' : 'text-emerald-400'
+          className={`text-xs font-medium ${
+            saveStatus === 'saving' ? 'text-violet-300' : 'text-emerald-400'
           }`}
         >
           ● {saveStatus === 'saving' ? 'Salvando...' : 'Salvo'}
@@ -413,13 +408,13 @@ export function DiaryEditor({
       </div>
 
       {/* Quick Category Chips Bar */}
-      <div className="flex items-center gap-1.5 px-4 py-2 bg-slate-950 border-b border-white/[0.05] overflow-x-auto no-scrollbar">
+      <div className="flex items-center gap-1.5 px-4 py-2 bg-[#1e1f26] border-b border-white/[0.06] overflow-x-auto no-scrollbar">
         {activeCategories.map((cat) => (
           <button
             key={cat.id}
             type="button"
             onClick={() => insertCategoryTag(cat.tag)}
-            className="shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.08] active:scale-95 text-slate-300 border border-white/[0.06] transition"
+            className="shrink-0 text-xs font-medium px-3 py-1 rounded-full bg-[#2f313a] hover:bg-[#383b46] active:scale-95 text-zinc-200 border border-white/[0.10] transition"
           >
             + {cat.label}
           </button>
@@ -457,16 +452,16 @@ export function DiaryEditor({
 
       {/* Large Continuous Daily Text Box + Aprendizado do Dia */}
       <div className="flex-1 flex flex-col gap-3 p-4 min-h-0">
-        <div className="relative flex-1 min-h-0 rounded-3xl bg-slate-900/40 border border-white/[0.08] focus-within:border-amber-500/45 overflow-hidden transition-colors">
+        <div className="relative flex-1 min-h-0 rounded-3xl bg-[#262830]/60 border border-white/[0.10] focus-within:border-violet-400/50 overflow-hidden transition-colors">
           <div
             ref={backdropRef}
             aria-hidden="true"
-            className="absolute inset-0 pl-7 pr-3.5 py-3.5 text-base leading-7 whitespace-pre-wrap break-words overflow-y-auto pointer-events-none text-slate-100"
+            className="absolute inset-0 pl-7 pr-3.5 py-3.5 text-base leading-7 whitespace-pre-wrap break-words overflow-y-auto pointer-events-none text-zinc-100"
           >
             {highlightedLines.map((line, lineIdx) => (
               <div key={lineIdx} className="relative min-h-7">
                 {line.isTopic && (
-                  <span className="absolute -left-4 top-0 leading-7 text-amber-400 font-bold select-none">
+                  <span className="absolute -left-4 top-0 leading-7 text-violet-400 font-bold select-none">
                     •
                   </span>
                 )}
@@ -475,7 +470,7 @@ export function DiaryEditor({
                     seg.kind === 'restaurant' ? (
                       <span
                         key={segIdx}
-                        className="rounded-sm ring-1 ring-amber-400/75 bg-amber-500/15 text-amber-200"
+                        className="rounded-sm ring-1 ring-violet-400/75 bg-violet-500/15 text-violet-200"
                       >
                         {seg.text}
                       </span>
@@ -519,13 +514,13 @@ export function DiaryEditor({
             placeholder={
               'Escreva seus tópicos do dia sem ordem fixa...\n\nCada linha vira um tópico separado para o Power BI.\nUse @ para locais.'
             }
-            className="relative w-full h-full resize-none bg-transparent pl-7 pr-3.5 py-3.5 text-base leading-7 text-transparent caret-slate-100 placeholder:text-slate-600 focus:outline-none selection:bg-amber-500/30"
+            className="relative w-full h-full resize-none bg-transparent pl-7 pr-3.5 py-3.5 text-base leading-7 text-transparent caret-zinc-100 placeholder:text-zinc-500 focus:outline-none selection:bg-violet-500/30"
           />
         </div>
 
-        <div className="shrink-0 bg-amber-500/10 border border-amber-500/25 rounded-2xl p-3.5 space-y-1">
-          <label className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-300">
-            <Lightbulb className="w-3.5 h-3.5" />
+        <div className="shrink-0 bg-[#262830]/75 border border-white/[0.14] rounded-2xl p-3.5 space-y-1">
+          <label className="flex items-center gap-1.5 text-xs font-semibold text-violet-300">
+            <span>💡</span>
             <span>Aprendizado do Dia</span>
           </label>
           <textarea
@@ -533,7 +528,7 @@ export function DiaryEditor({
             value={learningOfTheDay}
             onChange={(e) => onUpdateLearning(selectedDate, e.target.value)}
             placeholder="Um aprendizado, insight ou fato marcante especial de hoje..."
-            className="w-full resize-none bg-transparent text-sm leading-snug text-slate-100 placeholder:text-slate-500 focus:outline-none"
+            className="w-full resize-none bg-transparent text-sm leading-snug text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
           />
         </div>
 
@@ -620,16 +615,16 @@ export function DiaryEditor({
       )}
 
       {pendingPhotos.length > 0 && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-t-2xl sm:rounded-2xl p-4 max-h-[88vh] flex flex-col gap-3">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="w-full max-w-md bg-[#262830] border border-white/[0.10] rounded-t-3xl sm:rounded-3xl p-4 max-h-[88vh] flex flex-col gap-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-slate-100">
+              <h2 className="text-sm font-bold text-zinc-100">
                 Anexar {pendingPhotos.length} {pendingPhotos.length === 1 ? 'foto' : 'fotos'}
               </h2>
               <button
                 type="button"
                 onClick={closePendingPhotos}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100"
+                className="p-1.5 rounded-full text-zinc-400 hover:text-zinc-100 hover:bg-[#2f313a]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -639,13 +634,13 @@ export function DiaryEditor({
               {pendingPhotos.map((item, idx) => (
                 <div
                   key={item.previewUrl}
-                  className="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2.5"
+                  className="bg-[#1e1f26] border border-white/[0.08] rounded-2xl p-3 space-y-2.5"
                 >
                   <div className="flex items-start gap-3">
                     <img
                       src={item.previewUrl}
                       alt={`Prévia ${idx + 1}`}
-                      className="w-16 h-16 rounded-lg object-cover shrink-0 border border-slate-700"
+                      className="w-16 h-16 rounded-xl object-cover shrink-0 border border-white/[0.10]"
                     />
                     <div className="flex-1 space-y-2">
                       <input
@@ -657,7 +652,7 @@ export function DiaryEditor({
                           )
                         }
                         placeholder="TAG de @Local (opcional)"
-                        className="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
+                        className="w-full rounded-xl bg-[#262830] border border-white/[0.10] px-2.5 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-violet-400"
                       />
                       <input
                         type="text"
@@ -668,7 +663,7 @@ export function DiaryEditor({
                           )
                         }
                         placeholder="Observação opcional sobre a foto..."
-                        className="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
+                        className="w-full rounded-xl bg-[#262830] border border-white/[0.10] px-2.5 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-violet-400"
                       />
                     </div>
                   </div>
@@ -678,8 +673,8 @@ export function DiaryEditor({
                     ),
                   )}
                   <div className="space-y-1">
-                    <span className="block text-[10px] text-slate-400">Categoria (opcional)</span>
-                    <div className="flex items-center gap-1.5 overflow-x-auto">
+                    <span className="block text-[10px] text-zinc-400">Categoria (opcional)</span>
+                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                       {activeCategories.map((cat) => {
                         const active = item.category === cat.label;
                         return (
@@ -695,10 +690,10 @@ export function DiaryEditor({
                                 ),
                               )
                             }
-                            className={`shrink-0 text-[10px] px-2 py-0.5 rounded-md border ${
+                            className={`shrink-0 text-[10px] px-2.5 py-0.5 rounded-full border ${
                               active
-                                ? 'bg-amber-500/20 border-amber-500 text-amber-300'
-                                : 'bg-slate-900 border-slate-800 text-slate-400'
+                                ? 'bg-violet-400/20 border-violet-400 text-violet-200'
+                                : 'bg-[#2f313a] border-white/[0.08] text-zinc-300'
                             }`}
                           >
                             {cat.label}
@@ -715,7 +710,7 @@ export function DiaryEditor({
               <button
                 type="button"
                 onClick={closePendingPhotos}
-                className="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium"
+                className="flex-1 py-2.5 rounded-2xl bg-[#2f313a] border border-white/[0.10] text-zinc-200 text-xs font-medium"
               >
                 Cancelar
               </button>
@@ -723,7 +718,7 @@ export function DiaryEditor({
                 type="button"
                 disabled={attachingPhotos}
                 onClick={handleConfirmAttachPhotos}
-                className="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold disabled:opacity-50"
+                className="flex-1 py-2.5 rounded-2xl bg-violet-400 hover:bg-violet-300 text-[#1e1f26] text-xs font-semibold disabled:opacity-50"
               >
                 {attachingPhotos ? 'Salvando...' : 'Salvar foto(s)'}
               </button>
@@ -740,7 +735,7 @@ export function DiaryEditor({
           <button
             type="button"
             onClick={() => setPreviewPhoto(null)}
-            className="absolute top-4 right-4 p-2 rounded-full bg-slate-800 text-slate-200"
+            className="absolute top-4 right-4 p-2 rounded-full bg-[#2f313a] text-zinc-200"
           >
             <X className="w-5 h-5" />
           </button>
@@ -748,21 +743,21 @@ export function DiaryEditor({
             src={previewPhoto.dataUrl}
             alt={previewPhoto.note || 'Visualização da foto'}
             onClick={(e) => e.stopPropagation()}
-            className="max-w-full max-h-[62vh] rounded-xl object-contain"
+            className="max-w-full max-h-[62vh] rounded-2xl object-contain"
           />
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2"
+            className="w-full max-w-md bg-[#262830] border border-white/[0.10] rounded-3xl p-3.5 space-y-2"
           >
             <input
               type="text"
               value={editPhotoTag}
               onChange={(e) => setEditPhotoTag(e.target.value)}
               placeholder="TAG de @Local (opcional)"
-              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
+              className="w-full rounded-xl bg-[#1e1f26] border border-white/[0.10] px-3 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-violet-400"
             />
             {renderPlaceTagPicker(editPhotoTag, setEditPhotoTag)}
-            <div className="flex items-center gap-1.5 overflow-x-auto">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               {activeCategories.map((cat) => {
                 const active = editPhotoCategory === cat.label;
                 return (
@@ -770,10 +765,10 @@ export function DiaryEditor({
                     key={cat.id}
                     type="button"
                     onClick={() => setEditPhotoCategory(active ? '' : cat.label)}
-                    className={`shrink-0 text-[10px] px-2 py-0.5 rounded-md border ${
+                    className={`shrink-0 text-[10px] px-2.5 py-0.5 rounded-full border ${
                       active
-                        ? 'bg-amber-500/20 border-amber-500 text-amber-300'
-                        : 'bg-slate-950 border-slate-800 text-slate-400'
+                        ? 'bg-violet-400/20 border-violet-400 text-violet-200'
+                        : 'bg-[#2f313a] border-white/[0.08] text-zinc-300'
                     }`}
                   >
                     {cat.label}
@@ -786,7 +781,7 @@ export function DiaryEditor({
               value={editPhotoNote}
               onChange={(e) => setEditPhotoNote(e.target.value)}
               placeholder="Observação da foto (opcional)"
-              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
+              className="w-full rounded-xl bg-[#1e1f26] border border-white/[0.10] px-3 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-violet-400"
             />
             <button
               type="button"
@@ -799,7 +794,7 @@ export function DiaryEditor({
                 );
                 setPreviewPhoto(null);
               }}
-              className="w-full py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-semibold"
+              className="w-full py-2.5 rounded-2xl bg-violet-400 hover:bg-violet-300 text-[#1e1f26] text-xs font-semibold"
             >
               Salvar Foto
             </button>

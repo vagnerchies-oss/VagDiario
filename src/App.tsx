@@ -512,7 +512,7 @@ export function App() {
 
   if (checkingVault) {
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-400 flex items-center justify-center text-sm">
+      <div className="min-h-screen bg-[#1e1f26] text-zinc-400 flex items-center justify-center text-sm">
         Carregando VagDiário...
       </div>
     );
@@ -530,7 +530,7 @@ export function App() {
   }
 
   return (
-    <div className="h-screen bg-slate-950 text-slate-100 flex flex-col max-w-lg mx-auto border-x border-slate-900">
+    <div className="h-screen bg-[#1e1f26] text-zinc-100 flex flex-col max-w-lg mx-auto border-x border-white/[0.07]">
       <main className="flex-1 min-h-0">
         {activeTab === 'diary' && (
           <DiaryEditor
@@ -593,17 +593,17 @@ export function App() {
       </main>
 
       {/* Bottom Mobile Navigation */}
-      <nav className="grid grid-cols-4 gap-1 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-slate-900/90 backdrop-blur-xl border-t border-white/[0.08] shrink-0">
+      <nav className="grid grid-cols-4 gap-1 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-[#262830]/95 backdrop-blur-xl border-t border-white/[0.08] shrink-0">
         <button
           type="button"
           onClick={() => setActiveTab('diary')}
           className={`flex flex-col items-center justify-center py-2 gap-0.5 text-[11px] font-medium active:scale-95 transition ${
-            activeTab === 'diary' ? 'text-amber-400' : 'text-slate-500'
+            activeTab === 'diary' ? 'text-violet-300' : 'text-zinc-400'
           }`}
         >
           <span
             className={`px-3 py-1 rounded-full transition-colors ${
-              activeTab === 'diary' ? 'bg-amber-500/15' : ''
+              activeTab === 'diary' ? 'bg-violet-400/15' : ''
             }`}
           >
             <BookOpen className="w-4 h-4" />
@@ -615,12 +615,12 @@ export function App() {
           type="button"
           onClick={() => setActiveTab('timeline')}
           className={`flex flex-col items-center justify-center py-2 gap-0.5 text-[11px] font-medium active:scale-95 transition ${
-            activeTab === 'timeline' ? 'text-amber-400' : 'text-slate-500'
+            activeTab === 'timeline' ? 'text-violet-300' : 'text-zinc-400'
           }`}
         >
           <span
             className={`px-3 py-1 rounded-full transition-colors ${
-              activeTab === 'timeline' ? 'bg-amber-500/15' : ''
+              activeTab === 'timeline' ? 'bg-violet-400/15' : ''
             }`}
           >
             <Clock className="w-4 h-4" />
@@ -632,12 +632,12 @@ export function App() {
           type="button"
           onClick={() => setActiveTab('places')}
           className={`flex flex-col items-center justify-center py-2 gap-0.5 text-[11px] font-medium active:scale-95 transition ${
-            activeTab === 'places' ? 'text-amber-400' : 'text-slate-500'
+            activeTab === 'places' ? 'text-violet-300' : 'text-zinc-400'
           }`}
         >
           <span
             className={`px-3 py-1 rounded-full transition-colors ${
-              activeTab === 'places' ? 'bg-amber-500/15' : ''
+              activeTab === 'places' ? 'bg-violet-400/15' : ''
             }`}
           >
             <MapPin className="w-4 h-4" />
@@ -649,12 +649,12 @@ export function App() {
           type="button"
           onClick={() => setActiveTab('settings')}
           className={`flex flex-col items-center justify-center py-2 gap-0.5 text-[11px] font-medium active:scale-95 transition ${
-            activeTab === 'settings' ? 'text-amber-400' : 'text-slate-500'
+            activeTab === 'settings' ? 'text-violet-300' : 'text-zinc-400'
           }`}
         >
           <span
             className={`px-3 py-1 rounded-full transition-colors ${
-              activeTab === 'settings' ? 'bg-amber-500/15' : ''
+              activeTab === 'settings' ? 'bg-violet-400/15' : ''
             }`}
           >
             <Settings className="w-4 h-4" />

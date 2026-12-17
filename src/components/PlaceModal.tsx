@@ -122,19 +122,19 @@ export function PlaceModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-t-2xl sm:rounded-2xl p-5 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="w-full max-w-md bg-[#262830] border border-white/[0.10] rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <MapPin className="w-5 h-5 text-amber-400" />
-            <h2 className="text-base font-bold">
+            <MapPin className="w-5 h-5 text-violet-300" />
+            <h2 className="text-base font-bold text-zinc-100">
               {initialPlace ? 'Editar local' : 'Cadastrar local'}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800"
+            className="p-1.5 rounded-full text-zinc-400 hover:text-zinc-100 hover:bg-[#2f313a]"
           >
             <X className="w-5 h-5" />
           </button>
@@ -142,29 +142,29 @@ export function PlaceModal({
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
-            <label className="block text-xs text-slate-300 mb-1">Nome do Local</label>
+            <label className="block text-xs text-zinc-300 mb-1">Nome do Local</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Ex.: Parque, Restaurante, CTG..."
-              className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+              className="w-full rounded-2xl bg-[#1e1f26] border border-white/[0.10] px-3.5 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-violet-400"
             />
           </div>
 
           <div>
-            <label className="block text-xs text-slate-300 mb-1">Cidade (opcional)</label>
+            <label className="block text-xs text-zinc-300 mb-1">Cidade (opcional)</label>
             <input
               type="text"
               value={cityName}
               onChange={(e) => setCityName(e.target.value)}
               placeholder="Ex.: São Paulo"
-              className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+              className="w-full rounded-2xl bg-[#1e1f26] border border-white/[0.10] px-3.5 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-violet-400"
             />
           </div>
 
           <div>
-            <label className="block text-xs text-slate-300 mb-1">
+            <label className="block text-xs text-zinc-300 mb-1">
               Link do Google Maps (extrai coordenadas automaticamente)
             </label>
             <input
@@ -172,7 +172,7 @@ export function PlaceModal({
               value={googleMapsUrl}
               onChange={(e) => handleMapsUrlChange(e.target.value)}
               placeholder="Cole o link do Google Maps aqui"
-              className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs focus:outline-none focus:border-amber-500"
+              className="w-full rounded-2xl bg-[#1e1f26] border border-white/[0.10] px-3.5 py-2.5 text-xs text-zinc-100 focus:outline-none focus:border-violet-400"
             />
           </div>
 
@@ -181,15 +181,15 @@ export function PlaceModal({
               type="button"
               onClick={handleSearchOsm}
               disabled={searching}
-              className="flex items-center gap-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-xl transition-colors"
+              className="flex items-center gap-1.5 text-xs bg-[#2f313a] hover:bg-[#383b46] border border-white/[0.10] text-zinc-100 px-3.5 py-2 rounded-full transition"
             >
-              <Search className="w-3.5 h-3.5" />
+              <Search className="w-3.5 h-3.5 text-violet-300" />
               <span>{searching ? 'Buscando...' : 'Buscar coordenadas (OSM)'}</span>
             </button>
           </div>
 
           {searchResults.length > 0 && (
-            <div className="bg-slate-950 border border-slate-800 rounded-xl divide-y divide-slate-800 max-h-36 overflow-y-auto">
+            <div className="bg-[#1e1f26] border border-white/[0.10] rounded-2xl divide-y divide-white/[0.06] max-h-36 overflow-y-auto">
               {searchResults.map((res, idx) => (
                 <button
                   key={idx}
@@ -199,7 +199,7 @@ export function PlaceModal({
                     setLongitude(String(res.longitude));
                     setSearchResults([]);
                   }}
-                  className="w-full text-left px-3 py-2 text-xs text-slate-300 hover:bg-slate-800"
+                  className="w-full text-left px-3 py-2 text-xs text-zinc-300 hover:bg-[#2f313a]"
                 >
                   {res.displayName}
                 </button>
@@ -209,31 +209,31 @@ export function PlaceModal({
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="block text-xs text-slate-300 mb-1">Latitude</label>
+              <label className="block text-xs text-zinc-300 mb-1">Latitude</label>
               <input
                 type="text"
                 inputMode="decimal"
                 value={latitude}
                 onChange={(e) => setLatitude(e.target.value)}
                 placeholder="-23.5505"
-                className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs focus:outline-none focus:border-amber-500"
+                className="w-full rounded-2xl bg-[#1e1f26] border border-white/[0.10] px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-violet-400"
               />
             </div>
             <div>
-              <label className="block text-xs text-slate-300 mb-1">Longitude</label>
+              <label className="block text-xs text-zinc-300 mb-1">Longitude</label>
               <input
                 type="text"
                 inputMode="decimal"
                 value={longitude}
                 onChange={(e) => setLongitude(e.target.value)}
                 placeholder="-46.6333"
-                className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs focus:outline-none focus:border-amber-500"
+                className="w-full rounded-2xl bg-[#1e1f26] border border-white/[0.10] px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-violet-400"
               />
             </div>
           </div>
 
           {error && (
-            <p className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-lg px-3 py-2">
+            <p className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2">
               {error}
             </p>
           )}
@@ -242,13 +242,13 @@ export function PlaceModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm font-medium"
+              className="flex-1 py-2.5 rounded-2xl bg-[#2f313a] border border-white/[0.10] text-zinc-200 text-sm font-medium active:scale-95 transition"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="flex-1 py-2.5 rounded-xl bg-amber-500 text-slate-950 text-sm font-semibold"
+              className="flex-1 py-2.5 rounded-2xl bg-violet-400 hover:bg-violet-300 text-[#1e1f26] text-sm font-semibold active:scale-95 transition"
             >
               Salvar local
             </button>
