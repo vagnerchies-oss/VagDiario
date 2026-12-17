@@ -162,3 +162,51 @@ export function computeTimelineMetrics(
     .sort((a, b) => b.daysCount - a.daysCount || a.label.localeCompare(b.label, 'pt-BR'))
     .slice(0, maxItems);
 }
+
+export interface TimelineMemory {
+  label: string;
+  date: string;
+  day: DayEntry;
+}
+
+function shiftDateMonths(dateIso: string, deltaMonths: number): string {
+  const [y, m, d] = dateIso.split('-').map(Number);
+  const target = new Date(y, m - 1 + deltaMonths, 1);
+  const maxDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  const clampedDay = Math.min(d, maxDay);
+  const yy = target.getFullYear();
+  const mm = String(target.getMonth() + 1).padStart(2, '0');
+  const dd = String(clampedDay).padStart(2, '0');
+  return `${yy}-${mm}-${dd}`;
+}
+
+export function getTimelineMemoryHighlights(
+  vault: VaultData,
+  todayIso: string,
+): TimelineMemory[] {
+  const checks: Array<{ label: string; date: string }> = [];
+
+  for (let years = 1; years <= 5; years += 1) {
+    checks.push({
+      label: years === 1 ? 'Há 1 ano atrás' : `Há ${years} anos atrás`,
+      date: shiftDateMonths(todayIso, -12 * years),
+    });
+  }
+
+  checks.push({ label: 'Há 6 meses atrás', date: shiftDateMonths(todayIso, -6) });
+  checks.push({ label: 'Há 1 mês atrás', date: shiftDateMonths(todayIso, -1) });
+
+  const memories: TimelineMemory[] = [];
+  const seenDates = new Set<string>();
+
+  for (const check of checks) {
+    if (seenDates.has(check.date)) continue;
+    const day = vault.days[check.date];
+    if (day && isHighlightDay(day)) {
+      seenDates.add(check.date);
+      memories.push({ label: check.label, date: check.date, day });
+    }
+  }
+
+  return memories;
+}

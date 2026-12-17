@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { VaultData } from '../../types/diary';
-import { computeTimelineMetrics, filterTimelineDays } from '../timeline';
+import {
+  computeTimelineMetrics,
+  filterTimelineDays,
+  getTimelineMemoryHighlights,
+} from '../timeline';
 
 const sampleVault: VaultData = {
   version: 1,
@@ -123,5 +127,51 @@ describe('timeline', () => {
 
     expect(filterTimelineDays(vaultWithPlainDay, {}, false)).toHaveLength(3);
     expect(filterTimelineDays(vaultWithPlainDay, {}, true)).toHaveLength(2);
+  });
+
+  it('finds memory highlights from 1-5 years and 6/1 months ago only when photo or learning exists', () => {
+    const vaultWithAnniversary: VaultData = {
+      ...sampleVault,
+      days: {
+        ...sampleVault.days,
+        '2025-12-17': {
+          date: '2025-12-17',
+          rawText: 'Viagem para a serra',
+          learningOfTheDay: 'Aproveitar a jornada',
+          updatedAt: '2025-12-17T10:00:00Z',
+          topics: [],
+        },
+        '2026-06-17': {
+          date: '2026-06-17',
+          rawText: 'Foto na praia',
+          photoIds: ['ph-mem'],
+          updatedAt: '2026-06-17T10:00:00Z',
+          topics: [],
+        },
+        '2026-11-17': {
+          date: '2026-11-17',
+          rawText: 'Apenas tópico comum sem foto nem aprendizado',
+          updatedAt: '2026-11-17T10:00:00Z',
+          topics: [
+            {
+              id: 'tm1',
+              date: '2026-11-17',
+              order: 1,
+              text: 'Apenas tópico comum sem foto nem aprendizado',
+              restaurantIds: [],
+              cityIds: [],
+              createdAt: '2026-11-17T10:00:00Z',
+              updatedAt: '2026-11-17T10:00:00Z',
+            },
+          ],
+        },
+      },
+    };
+
+    const memories = getTimelineMemoryHighlights(vaultWithAnniversary, '2026-12-17');
+    expect(memories.map((m) => m.label)).toEqual([
+      'Há 1 ano atrás',
+      'Há 6 meses atrás',
+    ]);
   });
 });

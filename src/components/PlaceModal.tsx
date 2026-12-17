@@ -66,6 +66,9 @@ export function PlaceModal({
       setSearchResults(results);
       if (results.length === 0) {
         setError('Nenhum resultado encontrado. Cole o link do Google Maps ou digite as coordenadas.');
+      } else {
+        setLatitude(String(results[0].latitude));
+        setLongitude(String(results[0].longitude));
       }
     } catch {
       setError('Sem conexão ou erro na busca. Você pode colar um link do Google Maps.');

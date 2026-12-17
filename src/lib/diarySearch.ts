@@ -73,7 +73,7 @@ export function searchDiaryDays(vault: VaultData, query: string): SearchMatch[] 
   return results;
 }
 
-const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
 
 export function shouldShowBackupReminder(vault: VaultData, nowMs = Date.now()): boolean {
   const filledDaysCount = Object.keys(vault.days).length;
@@ -85,5 +85,5 @@ export function shouldShowBackupReminder(vault: VaultData, nowMs = Date.now()): 
 
   const lastMs = Date.parse(vault.lastBackupAt);
   if (Number.isNaN(lastMs)) return false;
-  return nowMs - lastMs >= SEVEN_DAYS_MS;
+  return nowMs - lastMs >= FOURTEEN_DAYS_MS;
 }

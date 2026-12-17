@@ -138,10 +138,13 @@ export function DiaryEditor({
       ),
     [vault.places],
   );
-  const highlightedSegments = useMemo(
-    () => tokenizeTextWithPlaces(rawText, vault.places),
-    [rawText, vault.places],
-  );
+  const highlightedLines = useMemo(() => {
+    if (!rawText) return [];
+    return rawText.split('\n').map((line) => ({
+      isTopic: line.trim().length > 0,
+      segments: tokenizeTextWithPlaces(line, vault.places),
+    }));
+  }, [rawText, vault.places]);
 
   const renderPlaceTagPicker = (currentTag: string, onSelectTag: (tag: string) => void) => {
     const cleanQuery = currentTag.replace(/^[@#]/, '').trim().toLowerCase();
@@ -455,28 +458,38 @@ export function DiaryEditor({
           <div
             ref={backdropRef}
             aria-hidden="true"
-            className="absolute inset-0 p-3.5 text-base leading-relaxed whitespace-pre-wrap break-words overflow-y-auto pointer-events-none text-slate-100"
+            className="absolute inset-0 pl-7 pr-3.5 py-3.5 text-base leading-7 whitespace-pre-wrap break-words overflow-y-auto pointer-events-none text-slate-100"
           >
-            {highlightedSegments.map((seg, idx) =>
-              seg.kind === 'restaurant' ? (
-                <span
-                  key={idx}
-                  className="rounded-sm ring-1 ring-amber-400/75 bg-amber-500/15 text-amber-200"
-                >
-                  {seg.text}
-                </span>
-              ) : seg.kind === 'city' ? (
-                <span
-                  key={idx}
-                  className="rounded-sm ring-1 ring-sky-400/75 bg-sky-500/15 text-sky-200"
-                >
-                  {seg.text}
-                </span>
-              ) : (
-                <span key={idx}>{seg.text}</span>
-              ),
-            )}
-            {rawText.endsWith('\n') ? '\n ' : ''}
+            {highlightedLines.map((line, lineIdx) => (
+              <span key={lineIdx}>
+                {line.isTopic && (
+                  <span className="relative inline-block w-0 select-none">
+                    <span className="absolute -left-4 top-0 text-amber-400 font-bold">•</span>
+                  </span>
+                )}
+                {line.segments.map((seg, segIdx) =>
+                  seg.kind === 'restaurant' ? (
+                    <span
+                      key={segIdx}
+                      className="rounded-sm ring-1 ring-amber-400/75 bg-amber-500/15 text-amber-200"
+                    >
+                      {seg.text}
+                    </span>
+                  ) : seg.kind === 'city' ? (
+                    <span
+                      key={segIdx}
+                      className="rounded-sm ring-1 ring-sky-400/75 bg-sky-500/15 text-sky-200"
+                    >
+                      {seg.text}
+                    </span>
+                  ) : (
+                    <span key={segIdx}>{seg.text}</span>
+                  ),
+                )}
+                {lineIdx < highlightedLines.length - 1 ? '\n' : ''}
+              </span>
+            ))}
+            {rawText.endsWith('\n') ? ' ' : ''}
           </div>
           <textarea
             ref={textareaRef}
@@ -501,7 +514,7 @@ export function DiaryEditor({
             placeholder={
               'Escreva seus tópicos do dia sem ordem fixa...\n\nCada linha vira um tópico separado para o Power BI.\nUse @ para locais.'
             }
-            className="relative w-full h-full resize-none bg-transparent p-3.5 text-base leading-relaxed text-transparent caret-slate-100 placeholder:text-slate-600 focus:outline-none selection:bg-amber-500/30"
+            className="relative w-full h-full resize-none bg-transparent pl-7 pr-3.5 py-3.5 text-base leading-7 text-transparent caret-slate-100 placeholder:text-slate-600 focus:outline-none selection:bg-amber-500/30"
           />
         </div>
 

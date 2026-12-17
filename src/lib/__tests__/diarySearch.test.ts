@@ -80,17 +80,17 @@ describe('diarySearch', () => {
     expect(searchDiaryDays(sampleVault, 'filme').map((d) => d.date)).toEqual(['2026-12-15']);
   });
 
-  it('triggers backup reminder after 3 filled days without backup or after 7 days', () => {
+  it('triggers backup reminder after 3 filled days without backup or after 14 days', () => {
     expect(shouldShowBackupReminder(sampleVault)).toBe(true);
 
     const recentBackupVault: VaultData = {
       ...sampleVault,
       lastBackupAt: '2026-12-15T10:00:00Z',
     };
-    const oneDayLater = Date.parse('2026-12-16T10:00:00Z');
     const eightDaysLater = Date.parse('2026-12-23T10:00:00Z');
+    const fifteenDaysLater = Date.parse('2026-12-30T10:00:00Z');
 
-    expect(shouldShowBackupReminder(recentBackupVault, oneDayLater)).toBe(false);
-    expect(shouldShowBackupReminder(recentBackupVault, eightDaysLater)).toBe(true);
+    expect(shouldShowBackupReminder(recentBackupVault, eightDaysLater)).toBe(false);
+    expect(shouldShowBackupReminder(recentBackupVault, fifteenDaysLater)).toBe(true);
   });
 });

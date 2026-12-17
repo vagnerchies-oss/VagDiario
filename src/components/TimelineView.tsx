@@ -5,17 +5,19 @@ import {
   CalendarRange,
   Camera,
   Edit3,
+  History,
   Lightbulb,
   Search,
   Sparkles,
   X,
 } from 'lucide-react';
 import type { DecryptedPhoto, VaultData } from '../types/diary';
-import { formatDatePtBr } from '../lib/dateUtils';
+import { formatDatePtBr, getTodayIso } from '../lib/dateUtils';
 import { loadEncryptedPhotosByIds } from '../lib/storage';
 import {
   computeTimelineMetrics,
   filterTimelineDays,
+  getTimelineMemoryHighlights,
   type TimelineMetric,
 } from '../lib/timeline';
 import { CalendarModal } from './CalendarModal';
@@ -57,6 +59,11 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
   const metrics = useMemo(
     () => computeTimelineMetrics(allDaysInPeriod, vault.places, 12),
     [allDaysInPeriod, vault.places],
+  );
+
+  const memories = useMemo(
+    () => getTimelineMemoryHighlights(vault, getTodayIso()),
+    [vault],
   );
 
   // Timeline feed shows days with Photos and/or Aprendizado do Dia
@@ -271,6 +278,44 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
 
       {/* Scrollable Feed */}
       <div className="flex-1 overflow-y-auto px-3 py-3 space-y-3">
+        {/* On This Day Memories */}
+        {memories.length > 0 && !hasActiveFilters && (
+          <div className="space-y-1.5">
+            <span className="flex items-center gap-1 text-[11px] font-semibold text-amber-300">
+              <History className="w-3.5 h-3.5" />
+              Lembranças
+            </span>
+            <div className="flex items-stretch gap-2 overflow-x-auto pb-1">
+              {memories.map((mem) => {
+                const snippet =
+                  mem.day.learningOfTheDay?.trim() ||
+                  mem.day.topics[0]?.text ||
+                  'Registro com foto';
+                return (
+                  <button
+                    key={mem.date}
+                    type="button"
+                    onClick={() => onOpenDate(mem.date)}
+                    className="shrink-0 w-56 text-left bg-amber-500/10 hover:bg-amber-500/15 border border-amber-500/30 rounded-2xl p-3 space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold text-amber-300">
+                        {mem.label}
+                      </span>
+                      <span className="text-[10px] text-slate-400">
+                        {formatDatePtBr(mem.date)}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-100 line-clamp-2 leading-relaxed">
+                      {snippet}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Automatic Metrics Strip */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-[11px] text-slate-400">
