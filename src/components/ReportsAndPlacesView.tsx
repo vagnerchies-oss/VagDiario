@@ -87,7 +87,7 @@ export function ReportsAndPlacesView({
                 'text/csv;charset=utf-8',
               )
             }
-            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-semibold"
+            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-semibold active:scale-95 transition"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Power BI (CSV)</span>
@@ -102,7 +102,7 @@ export function ReportsAndPlacesView({
                 'application/json;charset=utf-8',
               )
             }
-            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold"
+            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl bg-white/[0.04] border border-white/[0.08] text-slate-200 text-xs font-semibold active:scale-95 transition"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Power BI (JSON)</span>
@@ -117,7 +117,7 @@ export function ReportsAndPlacesView({
                 'application/vnd.google-earth.kml+xml;charset=utf-8',
               )
             }
-            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-sky-500/15 border border-sky-500/35 text-sky-300 text-xs font-semibold"
+            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl bg-sky-500/15 border border-sky-500/30 text-sky-300 text-xs font-semibold active:scale-95 transition"
           >
             <MapPin className="w-3.5 h-3.5" />
             <span>Google Maps (KML)</span>
@@ -132,7 +132,7 @@ export function ReportsAndPlacesView({
                 'text/csv;charset=utf-8',
               )
             }
-            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold"
+            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl bg-white/[0.04] border border-white/[0.08] text-slate-200 text-xs font-semibold active:scale-95 transition"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Locais (CSV)</span>
@@ -162,7 +162,7 @@ export function ReportsAndPlacesView({
           <button
             type="button"
             onClick={() => onAddPlace('restaurant')}
-            className="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-semibold"
+            className="flex items-center gap-1 text-xs px-3.5 py-1.5 rounded-full bg-amber-500 text-slate-950 font-semibold active:scale-95 transition"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Novo Local</span>

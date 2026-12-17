@@ -277,7 +277,7 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
       </div>
 
       {/* Scrollable Feed */}
-      <div className="flex-1 overflow-y-auto px-3 py-3 space-y-3">
+      <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {/* On This Day Memories */}
         {memories.length > 0 && !hasActiveFilters && (
           <div className="space-y-1.5">
@@ -341,10 +341,10 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
                     key={metric.id}
                     type="button"
                     onClick={() => handleMetricClick(metric)}
-                    className={`shrink-0 flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-xl border transition-colors ${
+                    className={`shrink-0 flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-2xl border transition-colors ${
                       isActive
                         ? 'bg-amber-500/20 border-amber-400 text-amber-200 font-semibold'
-                        : 'bg-slate-900 border-slate-800 text-slate-200 hover:border-slate-700'
+                        : 'bg-slate-900/70 border-white/[0.08] text-slate-200 hover:border-white/[0.15]'
                     }`}
                   >
                     <Award className="w-3.5 h-3.5 text-amber-400 shrink-0" />
@@ -397,7 +397,7 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
                     <button
                       type="button"
                       onClick={() => onOpenDate(day.date)}
-                      className="shrink-0 flex items-center gap-1 text-[11px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"
+                      className="shrink-0 flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 transition"
                     >
                       <Edit3 className="w-3 h-3" />
                       <span>Editar</span>

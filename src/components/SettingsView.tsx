@@ -123,7 +123,7 @@ export function SettingsView({
         <button
           type="button"
           onClick={onLock}
-          className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200"
+          className="flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] text-xs font-semibold text-slate-200 active:scale-95 transition"
         >
           <Lock className="w-3.5 h-3.5" />
           <span>Bloquear</span>
@@ -310,7 +310,7 @@ export function SettingsView({
           {activeCategories.map((cat) => (
             <div
               key={cat.id}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200"
+              className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs text-slate-200"
             >
               <span>{cat.label}</span>
               <button

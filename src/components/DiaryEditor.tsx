@@ -1,6 +1,5 @@
 import { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import {
-  Calendar,
   Camera,
   ChevronLeft,
   ChevronRight,
@@ -290,12 +289,12 @@ export function DiaryEditor({
   return (
     <div className="flex flex-col h-full">
       {/* Date Navigation Bar */}
-      <div className="flex items-center justify-between gap-2 px-3 pt-[max(0.625rem,env(safe-area-inset-top))] pb-2.5 bg-slate-950/85 backdrop-blur-md border-b border-white/[0.06]">
+      <div className="flex items-center justify-between gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 bg-slate-900/50 backdrop-blur-md border-b border-white/[0.07]">
         <button
           type="button"
           onClick={() => onSelectDate(addDaysIso(selectedDate, -1))}
           aria-label="Dia anterior"
-          className="p-2 rounded-full bg-white/[0.05] hover:bg-white/[0.09] active:scale-95 text-slate-200 transition"
+          className="w-8 h-8 rounded-full border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] active:scale-95 flex items-center justify-center text-slate-200 transition"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
@@ -304,10 +303,10 @@ export function DiaryEditor({
           <button
             type="button"
             onClick={() => setShowCalendarModal(true)}
-            className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.09] active:scale-95 border border-white/[0.08] cursor-pointer transition"
+            className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/80 hover:bg-slate-800/80 active:scale-95 border border-white/[0.09] cursor-pointer transition"
           >
-            <Calendar className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-            <span className="text-sm font-semibold capitalize truncate">
+            <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
+            <span className="text-xs font-semibold capitalize truncate">
               {formatDatePtBr(selectedDate)}
             </span>
           </button>
@@ -316,7 +315,7 @@ export function DiaryEditor({
             <button
               type="button"
               onClick={() => onSelectDate(todayIso)}
-              className="text-xs font-semibold px-2.5 py-1.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/25 active:scale-95 transition"
+              className="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/25 active:scale-95 transition"
             >
               Hoje
             </button>
@@ -329,15 +328,15 @@ export function DiaryEditor({
             onClick={() => setShowHistoryModal(true)}
             aria-label="Buscar e ver dias preenchidos"
             title="Buscar e ver dias preenchidos"
-            className="p-2 rounded-full bg-white/[0.05] hover:bg-white/[0.09] active:scale-95 text-amber-400 transition"
+            className="w-8 h-8 rounded-full border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] active:scale-95 flex items-center justify-center text-amber-400 transition"
           >
-            <Search className="w-4 h-4" />
+            <Search className="w-3.5 h-3.5" />
           </button>
           <button
             type="button"
             onClick={() => onSelectDate(addDaysIso(selectedDate, 1))}
             aria-label="Próximo dia"
-            className="p-2 rounded-full bg-white/[0.05] hover:bg-white/[0.09] active:scale-95 text-slate-200 transition"
+            className="w-8 h-8 rounded-full border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] active:scale-95 flex items-center justify-center text-slate-200 transition"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -374,12 +373,12 @@ export function DiaryEditor({
       )}
 
       {/* Quick Action Bar */}
-      <div className="flex items-center justify-between px-3 py-2 bg-slate-950 border-b border-white/[0.04]">
+      <div className="flex items-center justify-between px-4 py-2.5 bg-slate-950 border-b border-white/[0.05]">
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => insertTriggerAtCursor('@')}
-            className="flex items-center gap-1 text-xs font-medium px-3 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20 active:scale-95 transition"
+            className="flex items-center gap-1 text-xs font-medium px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 active:scale-95 transition"
           >
             <MapPin className="w-3.5 h-3.5" />
             <span>@ Local</span>
@@ -388,7 +387,7 @@ export function DiaryEditor({
             className={`flex items-center gap-1 text-xs font-medium px-3 py-1 rounded-full border transition ${
               photos.length >= 3 || attachingPhotos
                 ? 'bg-white/[0.03] text-slate-500 border-white/[0.06] cursor-not-allowed'
-                : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20 active:scale-95 cursor-pointer'
+                : 'bg-white/[0.05] text-slate-200 border-white/[0.09] active:scale-95 cursor-pointer'
             }`}
           >
             <Camera className="w-3.5 h-3.5" />
@@ -404,13 +403,17 @@ export function DiaryEditor({
           </label>
         </div>
 
-        <span className="text-[11px] text-slate-500">
-          {saveStatus === 'saving' ? 'Salvando...' : 'Salvo'}
+        <span
+          className={`text-[11px] font-medium ${
+            saveStatus === 'saving' ? 'text-amber-400' : 'text-emerald-400'
+          }`}
+        >
+          ● {saveStatus === 'saving' ? 'Salvando...' : 'Salvo'}
         </span>
       </div>
 
       {/* Quick Category Chips Bar */}
-      <div className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-950 border-b border-white/[0.04] overflow-x-auto no-scrollbar">
+      <div className="flex items-center gap-1.5 px-4 py-2 bg-slate-950 border-b border-white/[0.05] overflow-x-auto no-scrollbar">
         {activeCategories.map((cat) => (
           <button
             key={cat.id}
@@ -453,8 +456,8 @@ export function DiaryEditor({
       )}
 
       {/* Large Continuous Daily Text Box + Aprendizado do Dia */}
-      <div className="flex-1 flex flex-col gap-2.5 p-3 min-h-0">
-        <div className="relative flex-1 min-h-0 rounded-3xl bg-slate-900/25 border border-white/[0.06] focus-within:border-amber-500/40 overflow-hidden transition-colors">
+      <div className="flex-1 flex flex-col gap-3 p-4 min-h-0">
+        <div className="relative flex-1 min-h-0 rounded-3xl bg-slate-900/40 border border-white/[0.08] focus-within:border-amber-500/45 overflow-hidden transition-colors">
           <div
             ref={backdropRef}
             aria-hidden="true"
@@ -520,7 +523,7 @@ export function DiaryEditor({
           />
         </div>
 
-        <div className="shrink-0 bg-amber-500/[0.06] border border-amber-500/20 rounded-2xl p-3 space-y-1">
+        <div className="shrink-0 bg-amber-500/10 border border-amber-500/25 rounded-2xl p-3.5 space-y-1">
           <label className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-300">
             <Lightbulb className="w-3.5 h-3.5" />
             <span>Aprendizado do Dia</span>

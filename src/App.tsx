@@ -593,7 +593,7 @@ export function App() {
       </main>
 
       {/* Bottom Mobile Navigation */}
-      <nav className="grid grid-cols-4 bg-slate-950/90 backdrop-blur-xl border-t border-white/[0.08] pb-[env(safe-area-inset-bottom)] shrink-0">
+      <nav className="grid grid-cols-4 gap-1 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-slate-900/90 backdrop-blur-xl border-t border-white/[0.08] shrink-0">
         <button
           type="button"
           onClick={() => setActiveTab('diary')}
