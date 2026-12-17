@@ -251,11 +251,8 @@ export function DiaryEditor({
   const insertCategoryTag = (tag: string) => {
     const el = textareaRef.current;
     const pos = el ? el.selectionStart : rawText.length;
-    const before = rawText.slice(0, pos);
-    const currentLineStart = before.lastIndexOf('\n') + 1;
-    const currentLinePrefix = before.slice(currentLineStart);
-    const needsNewLine = currentLinePrefix.trim().length > 0;
-    const insertion = needsNewLine ? `\n${tag} ` : `${tag} `;
+    const needsSpaceBefore = pos > 0 && !/\s/.test(rawText[pos - 1]);
+    const insertion = needsSpaceBefore ? ` ${tag} ` : `${tag} `;
     const nextText = rawText.slice(0, pos) + insertion + rawText.slice(pos);
     const nextCursor = pos + insertion.length;
 

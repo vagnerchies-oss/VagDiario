@@ -35,6 +35,7 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
   const [dateTo, setDateTo] = useState('');
   const [onlyWithPhotos, setOnlyWithPhotos] = useState(false);
   const [onlyWithLearning, setOnlyWithLearning] = useState(false);
+  const [onlyWithCategory, setOnlyWithCategory] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string | undefined>(undefined);
   const [selectedPlaceId, setSelectedPlaceId] = useState<string | undefined>(undefined);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -63,7 +64,8 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
     [vault],
   );
 
-  // Timeline feed shows days with Photos and/or Aprendizado do Dia
+  // Timeline feed shows days with Photos and/or Aprendizado do Dia by default;
+  // when filtering by category, include days with matching category topics too.
   const filteredDays = useMemo(
     () =>
       filterTimelineDays(
@@ -74,10 +76,11 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
           dateTo: dateTo || undefined,
           onlyWithPhotos,
           onlyWithLearning,
+          onlyWithCategory,
           category: selectedCategory,
           placeId: selectedPlaceId,
         },
-        true,
+        !onlyWithCategory && !selectedCategory,
       ),
     [
       vault,
@@ -86,6 +89,7 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
       dateTo,
       onlyWithPhotos,
       onlyWithLearning,
+      onlyWithCategory,
       selectedCategory,
       selectedPlaceId,
     ],
@@ -148,6 +152,7 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
     setDateTo('');
     setOnlyWithPhotos(false);
     setOnlyWithLearning(false);
+    setOnlyWithCategory(false);
     setSelectedCategory(undefined);
     setSelectedPlaceId(undefined);
     setVisibleCount(PAGE_SIZE);
@@ -159,6 +164,7 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
     Boolean(dateTo) ||
     onlyWithPhotos ||
     onlyWithLearning ||
+    onlyWithCategory ||
     Boolean(selectedCategory) ||
     Boolean(selectedPlaceId);
 
@@ -226,7 +232,7 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
           </div>
         )}
 
-        {/* Quick Filter Chips: Com Fotos + Com Aprendizado */}
+        {/* Quick Filter Chips: Com Fotos + Com Aprendizado + Com Categoria */}
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
           <button
             type="button"
@@ -258,6 +264,22 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
           >
             <span>💡</span>
             <span>Com Aprendizado</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setOnlyWithCategory((v) => !v);
+              setVisibleCount(PAGE_SIZE);
+            }}
+            className={`shrink-0 flex items-center gap-1 text-xs px-3 py-1 rounded-full border active:scale-95 transition ${
+              onlyWithCategory
+                ? 'bg-violet-400/20 border-violet-400/50 text-violet-200 font-medium'
+                : 'bg-[#2f313a] border-white/[0.10] text-zinc-200'
+            }`}
+          >
+            <span>🏷️</span>
+            <span>Com Categoria</span>
           </button>
 
           {hasActiveFilters && (
@@ -412,6 +434,27 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
                         {day.learningOfTheDay}
                       </p>
                     </div>
+                  )}
+
+                  {/* Category Topics (shown when filtering by category) */}
+                  {(onlyWithCategory || selectedCategory) && (
+                    <ul className="space-y-1">
+                      {day.topics
+                        .filter((t) =>
+                          selectedCategory
+                            ? t.category?.toLowerCase() === selectedCategory.toLowerCase()
+                            : Boolean(t.category),
+                        )
+                        .map((t) => (
+                          <li
+                            key={t.id}
+                            className="text-xs text-zinc-200 leading-relaxed flex items-start gap-2"
+                          >
+                            <span className="text-violet-300">•</span>
+                            <span>{t.text}</span>
+                          </li>
+                        ))}
+                    </ul>
                   )}
 
                   {/* Day Photos Grid */}

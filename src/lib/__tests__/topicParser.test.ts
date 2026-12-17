@@ -97,4 +97,11 @@ describe('topicParser', () => {
       { text: ', oficina de carnes', kind: 'plain' },
     ]);
   });
+
+  it('extracts category tag when placed in the middle of a sentence', () => {
+    const raw = 'Passei a noite inteira assistindo a [Série] Supernatural.';
+    const topics = parseDayTopics('2026-12-17', raw, places, [], '2026-12-17T10:00:00Z');
+    expect(topics[0].category).toBe('Série');
+    expect(topics[0].text).toBe('Passei a noite inteira assistindo a [Série] Supernatural.');
+  });
 });

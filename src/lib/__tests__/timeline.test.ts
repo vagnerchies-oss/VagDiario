@@ -174,4 +174,8 @@ describe('timeline', () => {
       'Há 6 meses atrás',
     ]);
   });
+
+  it('filters days by onlyWithCategory', () => {
+    expect(filterTimelineDays(sampleVault, { onlyWithCategory: true })).toHaveLength(2);
+  });
 });

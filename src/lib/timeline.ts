@@ -6,6 +6,7 @@ export interface TimelineFilters {
   dateTo?: string;
   onlyWithPhotos?: boolean;
   onlyWithLearning?: boolean;
+  onlyWithCategory?: boolean;
   category?: string;
   placeId?: string;
 }
@@ -59,6 +60,12 @@ export function filterTimelineDays(
         !(day.learningOfTheDay && day.learningOfTheDay.trim().length > 0)
       ) {
         return false;
+      }
+      if (filters.onlyWithCategory) {
+        const hasAnyCategory = day.topics.some(
+          (t) => Boolean(t.category && t.category.trim().length > 0),
+        );
+        if (!hasAnyCategory) return false;
       }
       if (filters.placeId) {
         const hasPlace = day.topics.some(
