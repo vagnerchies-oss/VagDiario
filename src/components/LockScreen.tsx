@@ -75,14 +75,14 @@ export function LockScreen({
 
   return (
     <div className="min-h-screen bg-[#1e1f26] text-zinc-100 flex flex-col justify-center px-5 py-8">
-      <div className="w-full max-w-sm mx-auto bg-[#262830]/90 backdrop-blur-xl border border-white/10 rounded-3xl p-6 shadow-2xl">
+      <div className="animate-app-enter w-full max-w-sm mx-auto bg-[#262830]/90 backdrop-blur-xl border border-white/10 rounded-3xl p-6 shadow-2xl">
         <div className="flex items-center gap-3.5 mb-6">
           <div className="w-12 h-12 rounded-2xl bg-violet-400/15 border border-violet-400/30 flex items-center justify-center text-violet-300">
             {hasVault ? <Lock className="w-5 h-5" /> : <ShieldCheck className="w-5 h-5" />}
           </div>
           <div>
             <h1 className="text-xl font-bold tracking-tight">VagDiário</h1>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-zinc-400 mt-0.5">
               {pendingBackupJson
                 ? 'Restaurar backup criptografado'
                 : hasVault
@@ -94,7 +94,7 @@ export function LockScreen({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+            <label className="block text-xs font-medium text-zinc-300 mb-1.5">
               {pendingBackupJson ? 'Senha do backup' : 'Senha local'}
             </label>
             <input
@@ -103,13 +103,13 @@ export function LockScreen({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Digite sua senha"
-              className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-base text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
+              className="w-full rounded-2xl bg-[#1e1f26] border border-white/[0.10] px-3.5 py-2.5 text-base text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-violet-400"
             />
           </div>
 
           {!hasVault && !pendingBackupJson && (
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label className="block text-xs font-medium text-zinc-300 mb-1.5">
                 Confirmar senha
               </label>
               <input
@@ -117,7 +117,7 @@ export function LockScreen({
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Repita sua senha"
-                className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-base text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
+                className="w-full rounded-2xl bg-[#1e1f26] border border-white/[0.10] px-3.5 py-2.5 text-base text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-violet-400"
               />
             </div>
           )}
@@ -143,7 +143,7 @@ export function LockScreen({
           </button>
         </form>
 
-        <div className="mt-5 pt-4 border-t border-slate-800">
+        <div className="mt-5 pt-4 border-t border-white/[0.08]">
           {pendingBackupJson ? (
             <button
               type="button"
@@ -151,12 +151,12 @@ export function LockScreen({
                 setPendingBackupJson(null);
                 setError(null);
               }}
-              className="w-full text-xs text-slate-400 hover:text-slate-200 py-1"
+              className="w-full text-xs text-zinc-400 hover:text-zinc-200 py-1"
             >
               Cancelar restauração
             </button>
           ) : (
-            <label className="flex items-center justify-center gap-2 text-xs text-slate-400 hover:text-amber-400 cursor-pointer py-1">
+            <label className="flex items-center justify-center gap-2 text-xs text-zinc-400 hover:text-violet-300 cursor-pointer py-1">
               <Upload className="w-3.5 h-3.5" />
               <span>Restaurar de um arquivo de backup (.json)</span>
               <input
@@ -169,7 +169,7 @@ export function LockScreen({
           )}
         </div>
 
-        <p className="mt-4 text-[11px] text-slate-500 text-center leading-relaxed">
+        <p className="mt-4 text-[11px] text-zinc-500 text-center leading-relaxed">
           Seus dados ficam 100% no seu celular, criptografados com AES-256-GCM. Não há recuperação de senha sem backup.
         </p>
       </div>

@@ -139,10 +139,10 @@ export function ReportsAndPlacesView({
           </button>
         </div>
 
-        <p className="text-[11px] text-slate-400 leading-relaxed">
+        <p className="text-[11px] text-zinc-400 leading-relaxed">
           Para ver todos os pontos agrupados e timeline no Google Maps, importe o arquivo{' '}
-          <strong className="text-slate-300">.kml</strong> ou{' '}
-          <strong className="text-slate-300">.csv</strong> no{' '}
+          <strong className="text-zinc-200">.kml</strong> ou{' '}
+          <strong className="text-zinc-200">.csv</strong> no{' '}
           <a
             href="https://www.google.com/maps/d/"
             target="_blank"
@@ -158,7 +158,7 @@ export function ReportsAndPlacesView({
       {/* Places & Visits Report Section */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-slate-100">Locais Cadastrados</h2>
+          <h2 className="text-sm font-bold text-zinc-100">Locais Cadastrados</h2>
           <button
             type="button"
             onClick={() => onAddPlace('restaurant')}
@@ -175,12 +175,12 @@ export function ReportsAndPlacesView({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filtrar por nome ou cidade..."
-            className="flex-1 rounded-xl bg-slate-900 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
+            className="flex-1 rounded-full bg-[#262830] border border-white/[0.10] px-3.5 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-violet-400"
           />
         </div>
 
         {filteredSummaries.length === 0 ? (
-          <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">
+          <div className="bg-[#262830]/60 border border-white/[0.08] rounded-2xl p-6 text-center text-xs text-zinc-400">
             Nenhum local encontrado. Use @ no diário ou clique em + Novo Local acima.
           </div>
         ) : (
@@ -203,16 +203,16 @@ export function ReportsAndPlacesView({
                         <span
                           className={`text-xs font-bold px-2 py-0.5 rounded-md ${
                             s.place.type === 'restaurant'
-                              ? 'bg-amber-500/15 text-amber-300'
+                              ? 'bg-violet-400/15 text-violet-300'
                               : 'bg-sky-500/15 text-sky-300'
                           }`}
                         >
                           {s.place.type === 'restaurant' ? '@ Local' : '# Cidade'}
                         </span>
-                        <h3 className="text-sm font-bold text-slate-100">{s.place.name}</h3>
+                        <h3 className="text-sm font-bold text-zinc-100">{s.place.name}</h3>
                       </div>
                       {s.place.cityName && (
-                        <p className="text-xs text-slate-400 mt-0.5">{s.place.cityName}</p>
+                        <p className="text-xs text-zinc-400 mt-0.5">{s.place.cityName}</p>
                       )}
                     </div>
 
@@ -223,7 +223,7 @@ export function ReportsAndPlacesView({
                           target="_blank"
                           rel="noreferrer"
                           title="Abrir no Google Maps"
-                          className="p-1.5 rounded-lg text-sky-400 hover:bg-slate-800"
+                          className="p-1.5 rounded-full text-sky-400 hover:bg-[#2f313a]"
                         >
                           <ExternalLink className="w-4 h-4" />
                         </a>
@@ -232,7 +232,7 @@ export function ReportsAndPlacesView({
                         type="button"
                         onClick={() => onEditPlace(s.place)}
                         title="Editar local"
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800"
+                        className="p-1.5 rounded-full text-zinc-400 hover:text-zinc-100 hover:bg-[#2f313a]"
                       >
                         <Pencil className="w-4 h-4" />
                       </button>
@@ -240,14 +240,14 @@ export function ReportsAndPlacesView({
                         type="button"
                         onClick={() => onDeletePlace(s.place.id)}
                         title="Excluir local"
-                        className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-slate-800"
+                        className="p-1.5 rounded-full text-zinc-400 hover:text-rose-400 hover:bg-[#2f313a]"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-400">
                     <span>
                       {s.visitCount} {s.visitCount === 1 ? 'registro' : 'registros'}
                     </span>
@@ -260,7 +260,7 @@ export function ReportsAndPlacesView({
                     {s.dates.length > 0 && (
                       <>
                         <span>·</span>
-                        <span className="text-slate-300">
+                        <span className="text-zinc-200">
                           Última: {s.dates[s.dates.length - 1]}
                         </span>
                       </>

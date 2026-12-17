@@ -199,29 +199,29 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
             <button
               type="button"
               onClick={() => setCalendarTarget('from')}
-              className="flex items-center justify-between gap-2 rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-left"
+              className="flex items-center justify-between gap-2 rounded-full bg-[#2f313a] border border-white/[0.10] px-3 py-1.5 text-xs text-left active:scale-95 transition"
             >
-              <span className="text-slate-400">
+              <span className="text-zinc-400">
                 De:{' '}
-                <strong className="text-slate-100 font-medium">
+                <strong className="text-zinc-100 font-medium">
                   {dateFrom ? formatDatePtBr(dateFrom) : 'Início'}
                 </strong>
               </span>
-              <Calendar className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <Calendar className="w-3.5 h-3.5 text-violet-300 shrink-0" />
             </button>
 
             <button
               type="button"
               onClick={() => setCalendarTarget('to')}
-              className="flex items-center justify-between gap-2 rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-left"
+              className="flex items-center justify-between gap-2 rounded-full bg-[#2f313a] border border-white/[0.10] px-3 py-1.5 text-xs text-left active:scale-95 transition"
             >
-              <span className="text-slate-400">
+              <span className="text-zinc-400">
                 Até:{' '}
-                <strong className="text-slate-100 font-medium">
+                <strong className="text-zinc-100 font-medium">
                   {dateTo ? formatDatePtBr(dateTo) : 'Fim'}
                 </strong>
               </span>
-              <Calendar className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <Calendar className="w-3.5 h-3.5 text-violet-300 shrink-0" />
             </button>
           </div>
         )}
@@ -355,7 +355,7 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
 
         {/* Timeline Cards */}
         {visibleDays.length === 0 ? (
-          <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400 leading-relaxed">
+          <div className="bg-[#262830]/60 border border-white/[0.08] rounded-3xl p-6 text-center text-xs text-zinc-400 leading-relaxed">
             Nenhuma foto ou aprendizado encontrado com os filtros atuais.
           </div>
         ) : (
@@ -431,7 +431,7 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
                           return (
                             <div
                               key={photoId}
-                              className="h-28 rounded-xl bg-slate-950 border border-slate-800 animate-pulse"
+                              className="h-28 rounded-2xl bg-[#1e1f26] border border-white/[0.08] animate-pulse"
                             />
                           );
                         }
@@ -440,7 +440,7 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
                             key={photoId}
                             type="button"
                             onClick={() => setLightboxPhoto(photo)}
-                            className="relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950 text-left"
+                            className="relative rounded-2xl overflow-hidden border border-white/[0.10] bg-[#1e1f26] text-left"
                           >
                             <img
                               src={photo.dataUrl}
@@ -450,21 +450,21 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
                               }`}
                             />
                             {(photo.tag || photo.category || photo.note) && (
-                              <div className="p-1.5 bg-slate-950/90 space-y-0.5">
+                              <div className="p-2 bg-[#1e1f26]/95 space-y-1">
                                 <div className="flex flex-wrap gap-1">
                                   {photo.tag && (
-                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">
+                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-violet-400/15 text-violet-300">
                                       {photo.tag}
                                     </span>
                                   )}
                                   {photo.category && (
-                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
+                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#2f313a] text-zinc-200">
                                       {photo.category}
                                     </span>
                                   )}
                                 </div>
                                 {photo.note && (
-                                  <p className="text-[11px] text-slate-300 line-clamp-2">
+                                  <p className="text-[11px] text-zinc-300 line-clamp-2">
                                     {photo.note}
                                   </p>
                                 )}
@@ -483,7 +483,7 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
               <button
                 type="button"
                 onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-                className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-amber-400"
+                className="w-full py-2.5 rounded-2xl bg-[#262830] hover:bg-[#2f313a] border border-white/[0.10] text-xs font-semibold text-violet-300"
               >
                 Carregar mais ({filteredDays.length - visibleCount} restantes)
               </button>
@@ -527,7 +527,7 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
           <button
             type="button"
             onClick={() => setLightboxPhoto(null)}
-            className="absolute top-4 right-4 p-2 rounded-full bg-slate-800 text-slate-200"
+            className="absolute top-4 right-4 p-2 rounded-full bg-[#2f313a] text-zinc-200"
           >
             <X className="w-5 h-5" />
           </button>
@@ -535,27 +535,27 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
             src={lightboxPhoto.dataUrl}
             alt={lightboxPhoto.note || 'Foto do dia'}
             onClick={(e) => e.stopPropagation()}
-            className="max-w-full max-h-[75vh] rounded-xl object-contain"
+            className="max-w-full max-h-[75vh] rounded-2xl object-contain"
           />
           {(lightboxPhoto.tag || lightboxPhoto.category || lightboxPhoto.note) && (
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-1.5"
+              className="w-full max-w-md bg-[#262830] border border-white/[0.10] rounded-3xl p-3.5 space-y-1.5"
             >
               <div className="flex flex-wrap gap-1.5">
                 {lightboxPhoto.tag && (
-                  <span className="text-xs px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">
+                  <span className="text-xs px-2 py-0.5 rounded bg-violet-400/15 text-violet-300">
                     {lightboxPhoto.tag}
                   </span>
                 )}
                 {lightboxPhoto.category && (
-                  <span className="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-200">
+                  <span className="text-xs px-2 py-0.5 rounded bg-[#2f313a] text-zinc-200">
                     {lightboxPhoto.category}
                   </span>
                 )}
               </div>
               {lightboxPhoto.note && (
-                <p className="text-xs text-slate-200">{lightboxPhoto.note}</p>
+                <p className="text-xs text-zinc-200">{lightboxPhoto.note}</p>
               )}
             </div>
           )}

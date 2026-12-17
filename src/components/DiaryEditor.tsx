@@ -161,10 +161,10 @@ export function DiaryEditor({
               className={`shrink-0 text-[10px] px-2 py-0.5 rounded-md border ${
                 active
                   ? place.type === 'restaurant'
-                    ? 'bg-amber-500/25 border-amber-400 text-amber-200'
+                    ? 'bg-violet-400/25 border-violet-400 text-violet-200'
                     : 'bg-sky-500/25 border-sky-400 text-sky-200'
                   : place.type === 'restaurant'
-                    ? 'bg-amber-500/10 border-amber-500/30 text-amber-300'
+                    ? 'bg-violet-400/10 border-violet-400/30 text-violet-300'
                     : 'bg-sky-500/10 border-sky-500/30 text-sky-300'
               }`}
             >
@@ -341,8 +341,8 @@ export function DiaryEditor({
 
       {/* Discreet Backup Reminder */}
       {showBackupReminder && (
-        <div className="px-3 py-1.5 bg-amber-500/10 border-b border-amber-500/25 flex items-center justify-between gap-2 text-[11px]">
-          <span className="text-amber-200 truncate">
+        <div className="px-4 py-1.5 bg-violet-400/10 border-b border-violet-400/25 flex items-center justify-between gap-2 text-[11px]">
+          <span className="text-violet-200 truncate">
             Lembrete: faça um backup local dos seus registros.
           </span>
           <div className="flex items-center gap-2 shrink-0">
@@ -350,7 +350,7 @@ export function DiaryEditor({
               <button
                 type="button"
                 onClick={onGoToBackup}
-                className="font-semibold text-amber-400 underline"
+                className="font-semibold text-violet-300 underline"
               >
                 Backup
               </button>
@@ -359,7 +359,7 @@ export function DiaryEditor({
               <button
                 type="button"
                 onClick={onDismissBackupReminder}
-                className="text-slate-400 hover:text-slate-200"
+                className="text-zinc-400 hover:text-zinc-200"
               >
                 Agora não
               </button>
@@ -423,8 +423,8 @@ export function DiaryEditor({
 
       {/* Autocomplete Suggestions Strip (stays visible above keyboard) */}
       {suggestions.length > 0 && (
-        <div className="px-3 py-2 bg-slate-900/90 backdrop-blur-md border-b border-white/[0.06] flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+        <div className="px-4 py-2 bg-[#262830]/90 backdrop-blur-md border-b border-white/[0.08] flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <Sparkles className="w-3.5 h-3.5 text-violet-300 shrink-0" />
           {suggestions.map((s) => (
             <button
               key={s.id}
@@ -433,14 +433,14 @@ export function DiaryEditor({
                 e.preventDefault();
                 handleSelectSuggestion(s);
               }}
-              className={`shrink-0 text-xs px-2.5 py-1 rounded-lg border transition-colors ${
+              className={`shrink-0 text-xs px-2.5 py-1 rounded-full border transition-colors ${
                 s.kind === 'create-place'
                   ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300'
                   : s.kind === 'restaurant'
-                    ? 'bg-amber-500/15 border-amber-500/30 text-amber-200'
+                    ? 'bg-violet-400/15 border-violet-400/35 text-violet-200'
                     : s.kind === 'city'
                       ? 'bg-sky-500/15 border-sky-500/30 text-sky-200'
-                      : 'bg-slate-800 border-slate-700 text-slate-200'
+                      : 'bg-[#2f313a] border-white/[0.10] text-zinc-200'
               }`}
             >
               {s.label}
@@ -544,7 +544,7 @@ export function DiaryEditor({
                     setEditPhotoCategory(photo.category ?? '');
                     setEditPhotoNote(photo.note ?? '');
                   }}
-                  className="relative block w-14 h-14 rounded-xl overflow-hidden border border-slate-700"
+                  className="relative block w-14 h-14 rounded-2xl overflow-hidden border border-white/[0.12]"
                 >
                   <img
                     src={photo.dataUrl}
@@ -552,7 +552,7 @@ export function DiaryEditor({
                     className="w-full h-full object-cover"
                   />
                   {(photo.tag || photo.category || photo.note) && (
-                    <span className="absolute bottom-0 inset-x-0 bg-black/75 text-[9px] text-amber-300 px-1 truncate text-center">
+                    <span className="absolute bottom-0 inset-x-0 bg-black/75 text-[9px] text-violet-300 px-1 truncate text-center">
                       {photo.tag || photo.category || photo.note}
                     </span>
                   )}
@@ -561,7 +561,7 @@ export function DiaryEditor({
                   type="button"
                   onClick={() => onDeletePhoto(selectedDate, photo.id)}
                   aria-label="Remover foto"
-                  className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-slate-900 border border-slate-700 text-slate-300 hover:text-rose-400 flex items-center justify-center"
+                  className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#262830] border border-white/[0.14] text-zinc-300 hover:text-rose-400 flex items-center justify-center"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -572,18 +572,18 @@ export function DiaryEditor({
       </div>
 
       {/* Topic & Linked Places Footer */}
-      <div className="px-3 pb-2 flex items-center justify-between gap-2 text-xs text-slate-400">
+      <div className="px-4 pb-2 flex items-center justify-between gap-2 text-xs text-zinc-400">
         <span className="shrink-0 font-medium">
           {topics.length} {topics.length === 1 ? 'tópico' : 'tópicos'} no dia
         </span>
         {linkedPlaces.length > 0 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
             {linkedPlaces.map((p) => (
               <span
                 key={p.id}
-                className={`shrink-0 px-2 py-0.5 rounded-md text-[11px] ${
+                className={`shrink-0 px-2 py-0.5 rounded-full text-[11px] ${
                   p.type === 'restaurant'
-                    ? 'bg-amber-500/15 text-amber-300'
+                    ? 'bg-violet-400/15 text-violet-300'
                     : 'bg-sky-500/15 text-sky-300'
                 }`}
               >

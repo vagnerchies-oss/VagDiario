@@ -168,25 +168,25 @@ export function SettingsView({
         </div>
 
         {pendingRestoreJson && (
-          <form onSubmit={handleRestoreSubmit} className="space-y-2 pt-2 border-t border-slate-800">
+          <form onSubmit={handleRestoreSubmit} className="space-y-2 pt-2 border-t border-white/[0.08]">
             <input
               type="password"
               value={restorePassword}
               onChange={(e) => setRestorePassword(e.target.value)}
               placeholder="Digite a senha do backup"
-              className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs"
+              className="w-full rounded-xl bg-[#1e1f26] border border-white/[0.10] px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-violet-400"
             />
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => setPendingRestoreJson(null)}
-                className="flex-1 py-2 rounded-xl bg-slate-800 text-xs text-slate-300"
+                className="flex-1 py-2 rounded-xl bg-[#2f313a] text-xs text-zinc-300"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="flex-1 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold"
+                className="flex-1 py-2 rounded-xl bg-violet-400 text-[#1e1f26] text-xs font-semibold"
               >
                 Confirmar Restauração
               </button>

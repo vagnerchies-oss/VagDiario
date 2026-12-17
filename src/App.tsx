@@ -512,8 +512,15 @@ export function App() {
 
   if (checkingVault) {
     return (
-      <div className="min-h-screen bg-[#1e1f26] text-zinc-400 flex items-center justify-center text-sm">
-        Carregando VagDiário...
+      <div className="min-h-screen bg-[#1e1f26] text-zinc-200 flex flex-col items-center justify-center gap-3">
+        <img
+          src="./icon.svg"
+          alt="VagDiário"
+          className="w-16 h-16 rounded-2xl shadow-lg animate-pulse"
+        />
+        <span className="text-sm font-semibold tracking-tight text-zinc-300">
+          VagDiário
+        </span>
       </div>
     );
   }
