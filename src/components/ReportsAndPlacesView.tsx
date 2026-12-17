@@ -64,9 +64,9 @@ export function ReportsAndPlacesView({
   const today = getTodayIso();
 
   return (
-    <div className="h-full overflow-y-auto px-3 py-4 space-y-5">
+    <div className="h-full overflow-y-auto px-3 pt-[max(1rem,env(safe-area-inset-top))] pb-4 space-y-5">
       {/* Export Section */}
-      <section className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <section className="bg-slate-900/60 border border-white/[0.07] rounded-3xl p-4 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
             <FileSpreadsheet className="w-4 h-4 text-amber-400" />
@@ -195,7 +195,7 @@ export function ReportsAndPlacesView({
               return (
                 <div
                   key={s.place.id}
-                  className="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2"
+                  className="bg-slate-900/60 border border-white/[0.07] rounded-2xl p-3.5 space-y-2"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>

@@ -593,48 +593,72 @@ export function App() {
       </main>
 
       {/* Bottom Mobile Navigation */}
-      <nav className="grid grid-cols-4 bg-slate-900 border-t border-slate-800 shrink-0">
+      <nav className="grid grid-cols-4 bg-slate-950/90 backdrop-blur-xl border-t border-white/[0.08] pb-[env(safe-area-inset-bottom)] shrink-0">
         <button
           type="button"
           onClick={() => setActiveTab('diary')}
-          className={`flex flex-col items-center justify-center py-2.5 gap-1 text-[11px] font-medium ${
-            activeTab === 'diary' ? 'text-amber-400' : 'text-slate-400'
+          className={`flex flex-col items-center justify-center py-2 gap-0.5 text-[11px] font-medium active:scale-95 transition ${
+            activeTab === 'diary' ? 'text-amber-400' : 'text-slate-500'
           }`}
         >
-          <BookOpen className="w-4 h-4" />
+          <span
+            className={`px-3 py-1 rounded-full transition-colors ${
+              activeTab === 'diary' ? 'bg-amber-500/15' : ''
+            }`}
+          >
+            <BookOpen className="w-4 h-4" />
+          </span>
           <span>Diário</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('timeline')}
-          className={`flex flex-col items-center justify-center py-2.5 gap-1 text-[11px] font-medium ${
-            activeTab === 'timeline' ? 'text-amber-400' : 'text-slate-400'
+          className={`flex flex-col items-center justify-center py-2 gap-0.5 text-[11px] font-medium active:scale-95 transition ${
+            activeTab === 'timeline' ? 'text-amber-400' : 'text-slate-500'
           }`}
         >
-          <Clock className="w-4 h-4" />
+          <span
+            className={`px-3 py-1 rounded-full transition-colors ${
+              activeTab === 'timeline' ? 'bg-amber-500/15' : ''
+            }`}
+          >
+            <Clock className="w-4 h-4" />
+          </span>
           <span>Timeline</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('places')}
-          className={`flex flex-col items-center justify-center py-2.5 gap-1 text-[11px] font-medium ${
-            activeTab === 'places' ? 'text-amber-400' : 'text-slate-400'
+          className={`flex flex-col items-center justify-center py-2 gap-0.5 text-[11px] font-medium active:scale-95 transition ${
+            activeTab === 'places' ? 'text-amber-400' : 'text-slate-500'
           }`}
         >
-          <MapPin className="w-4 h-4" />
+          <span
+            className={`px-3 py-1 rounded-full transition-colors ${
+              activeTab === 'places' ? 'bg-amber-500/15' : ''
+            }`}
+          >
+            <MapPin className="w-4 h-4" />
+          </span>
           <span>Lugares</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('settings')}
-          className={`flex flex-col items-center justify-center py-2.5 gap-1 text-[11px] font-medium ${
-            activeTab === 'settings' ? 'text-amber-400' : 'text-slate-400'
+          className={`flex flex-col items-center justify-center py-2 gap-0.5 text-[11px] font-medium active:scale-95 transition ${
+            activeTab === 'settings' ? 'text-amber-400' : 'text-slate-500'
           }`}
         >
-          <Settings className="w-4 h-4" />
+          <span
+            className={`px-3 py-1 rounded-full transition-colors ${
+              activeTab === 'settings' ? 'bg-amber-500/15' : ''
+            }`}
+          >
+            <Settings className="w-4 h-4" />
+          </span>
           <span>Ajustes</span>
         </button>
       </nav>

@@ -109,8 +109,8 @@ export function SettingsView({
   };
 
   return (
-    <div className="h-full overflow-y-auto px-3 py-4 space-y-4">
-      <section className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+    <div className="h-full overflow-y-auto px-3 pt-[max(1rem,env(safe-area-inset-top))] pb-4 space-y-4">
+      <section className="bg-slate-900/60 border border-white/[0.07] rounded-3xl p-4 flex items-center justify-between">
         <div>
           <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
             <Shield className="w-4 h-4 text-amber-400" />
@@ -130,7 +130,7 @@ export function SettingsView({
         </button>
       </section>
 
-      <section className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <section className="bg-slate-900/60 border border-white/[0.07] rounded-3xl p-4 space-y-3">
         <h2 className="text-sm font-bold text-slate-100">Backup Criptografado</h2>
         <p className="text-xs text-slate-400 leading-relaxed">
           Como seus dados ficam 100% no navegador do celular, faça backups periódicos para não perder registros ao trocar de aparelho.
@@ -201,7 +201,7 @@ export function SettingsView({
         {backupError && <p className="text-xs text-rose-400">{backupError}</p>}
       </section>
 
-      <section className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <section className="bg-slate-900/60 border border-white/[0.07] rounded-3xl p-4 space-y-3">
         <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
           <KeyRound className="w-4 h-4 text-amber-400" />
           Alterar Senha Local
@@ -233,7 +233,7 @@ export function SettingsView({
         </form>
       </section>
 
-      <section className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <section className="bg-slate-900/60 border border-white/[0.07] rounded-3xl p-4 space-y-3">
         <div>
           <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
             <Tag className="w-4 h-4 text-amber-400" />

@@ -75,14 +75,14 @@ export function LockScreen({
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center px-5 py-8">
-      <div className="w-full max-w-sm mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
-        <div className="flex items-center gap-3 mb-5">
-          <div className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+      <div className="w-full max-w-sm mx-auto bg-slate-900/70 backdrop-blur-xl border border-white/10 rounded-3xl p-6 shadow-2xl">
+        <div className="flex items-center gap-3.5 mb-6">
+          <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-amber-400">
             {hasVault ? <Lock className="w-5 h-5" /> : <ShieldCheck className="w-5 h-5" />}
           </div>
           <div>
             <h1 className="text-xl font-bold tracking-tight">VagDiário</h1>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-400 mt-0.5">
               {pendingBackupJson
                 ? 'Restaurar backup criptografado'
                 : hasVault
@@ -131,7 +131,7 @@ export function LockScreen({
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 disabled:opacity-50 text-slate-950 font-semibold py-2.5 text-sm transition-colors"
+            className="w-full rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] disabled:opacity-50 text-slate-950 font-semibold py-3 text-sm transition"
           >
             {loading
               ? 'Processando...'

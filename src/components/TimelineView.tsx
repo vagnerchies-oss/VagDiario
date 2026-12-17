@@ -168,7 +168,7 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
   return (
     <div className="h-full flex flex-col bg-slate-950">
       {/* Search & Filter Header */}
-      <div className="px-3 pt-3 pb-2 bg-slate-900/80 border-b border-slate-800 space-y-2 shrink-0">
+      <div className="px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2.5 bg-slate-950/85 backdrop-blur-md border-b border-white/[0.06] space-y-2 shrink-0">
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -180,17 +180,17 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
                 setVisibleCount(PAGE_SIZE);
               }}
               placeholder="Buscar descrição, @local, categoria ou data..."
-              className="w-full rounded-xl bg-slate-950 border border-slate-700 pl-9 pr-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
+              className="w-full rounded-full bg-white/[0.05] border border-white/[0.08] pl-9 pr-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500/60"
             />
           </div>
           <button
             type="button"
             onClick={() => setShowDateRange((v) => !v)}
             aria-label="Filtrar por intervalo de datas"
-            className={`p-2 rounded-xl border ${
+            className={`p-2 rounded-full border active:scale-95 transition ${
               showDateRange || dateFrom || dateTo
                 ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
-                : 'bg-slate-950 border-slate-700 text-slate-300'
+                : 'bg-white/[0.05] border-white/[0.08] text-slate-300'
             }`}
           >
             <CalendarRange className="w-4 h-4" />
@@ -230,17 +230,17 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
         )}
 
         {/* Quick Filter Chips: Com Fotos + Com Aprendizado */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
           <button
             type="button"
             onClick={() => {
               setOnlyWithPhotos((v) => !v);
               setVisibleCount(PAGE_SIZE);
             }}
-            className={`shrink-0 flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-lg border ${
+            className={`shrink-0 flex items-center gap-1 text-[11px] px-3 py-1 rounded-full border active:scale-95 transition ${
               onlyWithPhotos
-                ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
-                : 'bg-slate-950 border-slate-800 text-slate-300'
+                ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
+                : 'bg-white/[0.04] border-white/[0.06] text-slate-300'
             }`}
           >
             <Camera className="w-3 h-3" />
@@ -253,10 +253,10 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
               setOnlyWithLearning((v) => !v);
               setVisibleCount(PAGE_SIZE);
             }}
-            className={`shrink-0 flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-lg border ${
+            className={`shrink-0 flex items-center gap-1 text-[11px] px-3 py-1 rounded-full border active:scale-95 transition ${
               onlyWithLearning
-                ? 'bg-amber-500/20 border-amber-500/50 text-amber-300'
-                : 'bg-slate-950 border-slate-800 text-slate-300'
+                ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
+                : 'bg-white/[0.04] border-white/[0.06] text-slate-300'
             }`}
           >
             <Lightbulb className="w-3 h-3" />
@@ -267,7 +267,7 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
             <button
               type="button"
               onClick={clearAllFilters}
-              className="shrink-0 flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300"
+              className="shrink-0 flex items-center gap-1 text-[11px] px-3 py-1 rounded-full bg-white/[0.08] text-slate-200 active:scale-95 transition"
             >
               <X className="w-3 h-3" />
               <span>Limpar</span>
@@ -285,7 +285,7 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
               <History className="w-3.5 h-3.5" />
               Lembranças
             </span>
-            <div className="flex items-stretch gap-2 overflow-x-auto pb-1">
+            <div className="flex items-stretch gap-2 overflow-x-auto no-scrollbar pb-1">
               {memories.map((mem) => {
                 const snippet =
                   mem.day.learningOfTheDay?.trim() ||
@@ -330,7 +330,7 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
           </div>
 
           {metrics.length > 0 && (
-            <div className="flex items-center gap-2 overflow-x-auto pb-1">
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
               {metrics.map((metric) => {
                 const isActive =
                   (metric.kind === 'place' && selectedPlaceId === metric.key) ||
@@ -376,7 +376,7 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
               return (
                 <article
                   key={day.date}
-                  className="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2.5"
+                  className="bg-slate-900/60 border border-white/[0.07] rounded-3xl p-4 space-y-3"
                 >
                   {/* Card Header */}
                   <div className="flex items-center justify-between gap-2">

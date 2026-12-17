@@ -290,12 +290,12 @@ export function DiaryEditor({
   return (
     <div className="flex flex-col h-full">
       {/* Date Navigation Bar */}
-      <div className="flex items-center justify-between gap-2 px-3 py-2.5 bg-slate-900/90 border-b border-slate-800">
+      <div className="flex items-center justify-between gap-2 px-3 pt-[max(0.625rem,env(safe-area-inset-top))] pb-2.5 bg-slate-950/85 backdrop-blur-md border-b border-white/[0.06]">
         <button
           type="button"
           onClick={() => onSelectDate(addDaysIso(selectedDate, -1))}
           aria-label="Dia anterior"
-          className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-200"
+          className="p-2 rounded-full bg-white/[0.05] hover:bg-white/[0.09] active:scale-95 text-slate-200 transition"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
@@ -304,9 +304,9 @@ export function DiaryEditor({
           <button
             type="button"
             onClick={() => setShowCalendarModal(true)}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/60 border border-slate-700/80 cursor-pointer"
+            className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.09] active:scale-95 border border-white/[0.08] cursor-pointer transition"
           >
-            <Calendar className="w-4 h-4 text-amber-400 shrink-0" />
+            <Calendar className="w-3.5 h-3.5 text-amber-400 shrink-0" />
             <span className="text-sm font-semibold capitalize truncate">
               {formatDatePtBr(selectedDate)}
             </span>
@@ -316,7 +316,7 @@ export function DiaryEditor({
             <button
               type="button"
               onClick={() => onSelectDate(todayIso)}
-              className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/30"
+              className="text-xs font-semibold px-2.5 py-1.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/25 active:scale-95 transition"
             >
               Hoje
             </button>
@@ -329,7 +329,7 @@ export function DiaryEditor({
             onClick={() => setShowHistoryModal(true)}
             aria-label="Buscar e ver dias preenchidos"
             title="Buscar e ver dias preenchidos"
-            className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-amber-400"
+            className="p-2 rounded-full bg-white/[0.05] hover:bg-white/[0.09] active:scale-95 text-amber-400 transition"
           >
             <Search className="w-4 h-4" />
           </button>
@@ -337,7 +337,7 @@ export function DiaryEditor({
             type="button"
             onClick={() => onSelectDate(addDaysIso(selectedDate, 1))}
             aria-label="Próximo dia"
-            className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-200"
+            className="p-2 rounded-full bg-white/[0.05] hover:bg-white/[0.09] active:scale-95 text-slate-200 transition"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -374,21 +374,21 @@ export function DiaryEditor({
       )}
 
       {/* Quick Action Bar */}
-      <div className="flex items-center justify-between px-3 py-2 bg-slate-950 border-b border-slate-900">
+      <div className="flex items-center justify-between px-3 py-2 bg-slate-950 border-b border-white/[0.04]">
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => insertTriggerAtCursor('@')}
-            className="flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-300 border border-amber-500/25 active:bg-amber-500/20"
+            className="flex items-center gap-1 text-xs font-medium px-3 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20 active:scale-95 transition"
           >
             <MapPin className="w-3.5 h-3.5" />
             <span>@ Local</span>
           </button>
           <label
-            className={`flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg border ${
+            className={`flex items-center gap-1 text-xs font-medium px-3 py-1 rounded-full border transition ${
               photos.length >= 3 || attachingPhotos
-                ? 'bg-slate-900 text-slate-500 border-slate-800 cursor-not-allowed'
-                : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25 active:bg-emerald-500/20 cursor-pointer'
+                ? 'bg-white/[0.03] text-slate-500 border-white/[0.06] cursor-not-allowed'
+                : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20 active:scale-95 cursor-pointer'
             }`}
           >
             <Camera className="w-3.5 h-3.5" />
@@ -405,18 +405,18 @@ export function DiaryEditor({
         </div>
 
         <span className="text-[11px] text-slate-500">
-          {saveStatus === 'saving' ? 'Salvando...' : 'Salvo local'}
+          {saveStatus === 'saving' ? 'Salvando...' : 'Salvo'}
         </span>
       </div>
 
       {/* Quick Category Chips Bar */}
-      <div className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-950 border-b border-slate-900 overflow-x-auto">
+      <div className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-950 border-b border-white/[0.04] overflow-x-auto no-scrollbar">
         {activeCategories.map((cat) => (
           <button
             key={cat.id}
             type="button"
             onClick={() => insertCategoryTag(cat.tag)}
-            className="shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 active:bg-slate-700 text-slate-300 border border-slate-800"
+            className="shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.08] active:scale-95 text-slate-300 border border-white/[0.06] transition"
           >
             + {cat.label}
           </button>
@@ -425,7 +425,7 @@ export function DiaryEditor({
 
       {/* Autocomplete Suggestions Strip (stays visible above keyboard) */}
       {suggestions.length > 0 && (
-        <div className="px-3 py-2 bg-slate-900 border-b border-slate-800 flex items-center gap-1.5 overflow-x-auto">
+        <div className="px-3 py-2 bg-slate-900/90 backdrop-blur-md border-b border-white/[0.06] flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
           {suggestions.map((s) => (
             <button
@@ -454,42 +454,44 @@ export function DiaryEditor({
 
       {/* Large Continuous Daily Text Box + Aprendizado do Dia */}
       <div className="flex-1 flex flex-col gap-2.5 p-3 min-h-0">
-        <div className="relative flex-1 min-h-0 rounded-2xl bg-slate-900/40 border border-slate-800/80 focus-within:border-amber-500/60 overflow-hidden">
+        <div className="relative flex-1 min-h-0 rounded-3xl bg-slate-900/25 border border-white/[0.06] focus-within:border-amber-500/40 overflow-hidden transition-colors">
           <div
             ref={backdropRef}
             aria-hidden="true"
             className="absolute inset-0 pl-7 pr-3.5 py-3.5 text-base leading-7 whitespace-pre-wrap break-words overflow-y-auto pointer-events-none text-slate-100"
           >
             {highlightedLines.map((line, lineIdx) => (
-              <span key={lineIdx}>
+              <div key={lineIdx} className="relative min-h-7">
                 {line.isTopic && (
-                  <span className="relative inline-block w-0 select-none">
-                    <span className="absolute -left-4 top-0 text-amber-400 font-bold">•</span>
+                  <span className="absolute -left-4 top-0 leading-7 text-amber-400 font-bold select-none">
+                    •
                   </span>
                 )}
-                {line.segments.map((seg, segIdx) =>
-                  seg.kind === 'restaurant' ? (
-                    <span
-                      key={segIdx}
-                      className="rounded-sm ring-1 ring-amber-400/75 bg-amber-500/15 text-amber-200"
-                    >
-                      {seg.text}
-                    </span>
-                  ) : seg.kind === 'city' ? (
-                    <span
-                      key={segIdx}
-                      className="rounded-sm ring-1 ring-sky-400/75 bg-sky-500/15 text-sky-200"
-                    >
-                      {seg.text}
-                    </span>
-                  ) : (
-                    <span key={segIdx}>{seg.text}</span>
-                  ),
+                {line.segments.length > 0 ? (
+                  line.segments.map((seg, segIdx) =>
+                    seg.kind === 'restaurant' ? (
+                      <span
+                        key={segIdx}
+                        className="rounded-sm ring-1 ring-amber-400/75 bg-amber-500/15 text-amber-200"
+                      >
+                        {seg.text}
+                      </span>
+                    ) : seg.kind === 'city' ? (
+                      <span
+                        key={segIdx}
+                        className="rounded-sm ring-1 ring-sky-400/75 bg-sky-500/15 text-sky-200"
+                      >
+                        {seg.text}
+                      </span>
+                    ) : (
+                      <span key={segIdx}>{seg.text}</span>
+                    ),
+                  )
+                ) : (
+                  <span>{'\u200B'}</span>
                 )}
-                {lineIdx < highlightedLines.length - 1 ? '\n' : ''}
-              </span>
+              </div>
             ))}
-            {rawText.endsWith('\n') ? ' ' : ''}
           </div>
           <textarea
             ref={textareaRef}
@@ -518,7 +520,7 @@ export function DiaryEditor({
           />
         </div>
 
-        <div className="shrink-0 bg-amber-500/5 border border-amber-500/25 rounded-2xl p-2.5 space-y-1">
+        <div className="shrink-0 bg-amber-500/[0.06] border border-amber-500/20 rounded-2xl p-3 space-y-1">
           <label className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-300">
             <Lightbulb className="w-3.5 h-3.5" />
             <span>Aprendizado do Dia</span>
