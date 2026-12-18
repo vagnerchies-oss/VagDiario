@@ -2,7 +2,11 @@ import { useState, type FormEvent } from 'react';
 import { MapPin, Search, X } from 'lucide-react';
 import type { Place, PlaceType } from '../types/diary';
 import { extractCoordsFromGoogleMapsUrl, isValidLatLng, sanitizeHttpUrl } from '../lib/mapsUrl';
-import { searchPlaceCoordinates, type NominatimResult } from '../lib/nominatim';
+import {
+  getCurrentGpsCoordinates,
+  searchPlaceCoordinates,
+  type NominatimResult,
+} from '../lib/nominatim';
 
 interface PlaceModalProps {
   initialPlace?: Place;
@@ -40,6 +44,7 @@ export function PlaceModal({
 
   const [searchResults, setSearchResults] = useState<NominatimResult[]>([]);
   const [searching, setSearching] = useState(false);
+  const [coordNotice, setCoordNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const handleMapsUrlChange = (url: string) => {
@@ -52,16 +57,41 @@ export function PlaceModal({
     }
   };
 
-  const handleSearchOsm = async () => {
+  const handleSearchCoordinates = async () => {
     const query = [name, cityName].filter(Boolean).join(', ');
-    if (!query.trim()) {
-      setError('Digite o nome do local para buscar.');
-      return;
-    }
+    const isOnline = typeof navigator === 'undefined' ? true : navigator.onLine;
 
     setSearching(true);
     setError(null);
+    setCoordNotice(null);
+
+    const fallbackToGps = async () => {
+      try {
+        const gps = await getCurrentGpsCoordinates();
+        setLatitude(String(gps.latitude));
+        setLongitude(String(gps.longitude));
+        setSearchResults([]);
+        setCoordNotice('Sem internet: coordenadas obtidas pelo GPS do celular.');
+      } catch (gpsErr) {
+        setError(
+          gpsErr instanceof Error
+            ? gpsErr.message
+            : 'Sem internet e não foi possível obter o GPS.',
+        );
+      }
+    };
+
     try {
+      if (!isOnline) {
+        await fallbackToGps();
+        return;
+      }
+
+      if (!query.trim()) {
+        setError('Digite o nome do local para buscar.');
+        return;
+      }
+
       const results = await searchPlaceCoordinates(query);
       setSearchResults(results);
       if (results.length === 0) {
@@ -69,9 +99,10 @@ export function PlaceModal({
       } else {
         setLatitude(String(results[0].latitude));
         setLongitude(String(results[0].longitude));
+        setCoordNotice('Coordenadas preenchidas pelo OpenStreetMap.');
       }
     } catch {
-      setError('Sem conexão ou erro na busca. Você pode colar um link do Google Maps.');
+      await fallbackToGps();
     } finally {
       setSearching(false);
     }
@@ -179,14 +210,18 @@ export function PlaceModal({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={handleSearchOsm}
+              onClick={handleSearchCoordinates}
               disabled={searching}
               className="flex items-center gap-1.5 text-xs bg-[#2f313a] hover:bg-[#383b46] border border-white/[0.10] text-zinc-100 px-3.5 py-2 rounded-full transition"
             >
               <Search className="w-3.5 h-3.5 text-violet-300" />
-              <span>{searching ? 'Buscando...' : 'Buscar coordenadas (OSM)'}</span>
+              <span>{searching ? 'Buscando...' : 'Buscar coordenadas (OSM / GPS)'}</span>
             </button>
           </div>
+
+          {coordNotice && (
+            <p className="text-[11px] text-emerald-400">{coordNotice}</p>
+          )}
 
           {searchResults.length > 0 && (
             <div className="bg-[#1e1f26] border border-white/[0.10] rounded-2xl divide-y divide-white/[0.06] max-h-36 overflow-y-auto">

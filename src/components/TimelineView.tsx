@@ -33,8 +33,8 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
   const [calendarTarget, setCalendarTarget] = useState<'from' | 'to' | null>(null);
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
-  const [onlyWithPhotos, setOnlyWithPhotos] = useState(false);
-  const [onlyWithLearning, setOnlyWithLearning] = useState(false);
+  const [onlyWithPhotos, setOnlyWithPhotos] = useState(true);
+  const [onlyWithLearning, setOnlyWithLearning] = useState(true);
   const [onlyWithCategory, setOnlyWithCategory] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string | undefined>(undefined);
   const [selectedPlaceId, setSelectedPlaceId] = useState<string | undefined>(undefined);
@@ -150,8 +150,8 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
     setQuery('');
     setDateFrom('');
     setDateTo('');
-    setOnlyWithPhotos(false);
-    setOnlyWithLearning(false);
+    setOnlyWithPhotos(true);
+    setOnlyWithLearning(true);
     setOnlyWithCategory(false);
     setSelectedCategory(undefined);
     setSelectedPlaceId(undefined);
@@ -162,8 +162,8 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
     Boolean(query.trim()) ||
     Boolean(dateFrom) ||
     Boolean(dateTo) ||
-    onlyWithPhotos ||
-    onlyWithLearning ||
+    !onlyWithPhotos ||
+    !onlyWithLearning ||
     onlyWithCategory ||
     Boolean(selectedCategory) ||
     Boolean(selectedPlaceId);

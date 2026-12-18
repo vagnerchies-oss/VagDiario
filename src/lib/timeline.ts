@@ -54,18 +54,25 @@ export function filterTimelineDays(
     .filter((day) => {
       if (filters.dateFrom && day.date < filters.dateFrom) return false;
       if (filters.dateTo && day.date > filters.dateTo) return false;
-      if (filters.onlyWithPhotos && (day.photoIds?.length ?? 0) === 0) return false;
-      if (
-        filters.onlyWithLearning &&
-        !(day.learningOfTheDay && day.learningOfTheDay.trim().length > 0)
-      ) {
-        return false;
-      }
-      if (filters.onlyWithCategory) {
-        const hasAnyCategory = day.topics.some(
-          (t) => Boolean(t.category && t.category.trim().length > 0),
-        );
-        if (!hasAnyCategory) return false;
+
+      const hasTypeFilter =
+        Boolean(filters.onlyWithPhotos) ||
+        Boolean(filters.onlyWithLearning) ||
+        Boolean(filters.onlyWithCategory);
+
+      if (hasTypeFilter) {
+        const matchesPhoto =
+          Boolean(filters.onlyWithPhotos) && (day.photoIds?.length ?? 0) > 0;
+        const matchesLearning =
+          Boolean(filters.onlyWithLearning) &&
+          Boolean(day.learningOfTheDay && day.learningOfTheDay.trim().length > 0);
+        const matchesCategory =
+          Boolean(filters.onlyWithCategory) &&
+          day.topics.some((t) => Boolean(t.category && t.category.trim().length > 0));
+
+        if (!matchesPhoto && !matchesLearning && !matchesCategory) {
+          return false;
+        }
       }
       if (filters.placeId) {
         const hasPlace = day.topics.some(

@@ -31,3 +31,35 @@ export async function searchPlaceCoordinates(query: string): Promise<NominatimRe
     longitude: Number.parseFloat(item.lon),
   }));
 }
+
+export async function getCurrentGpsCoordinates(): Promise<{
+  latitude: number;
+  longitude: number;
+}> {
+  if (typeof navigator === 'undefined' || !navigator.geolocation) {
+    throw new Error('GPS não disponível neste dispositivo.');
+  }
+
+  return new Promise((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        resolve({
+          latitude: Number(position.coords.latitude.toFixed(6)),
+          longitude: Number(position.coords.longitude.toFixed(6)),
+        });
+      },
+      (err) => {
+        if (err.code === 1) {
+          reject(new Error('Permissão de localização (GPS) negada no aparelho.'));
+        } else {
+          reject(new Error('Não foi possível obter o sinal de GPS no momento.'));
+        }
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10_000,
+        maximumAge: 60_000,
+      },
+    );
+  });
+}

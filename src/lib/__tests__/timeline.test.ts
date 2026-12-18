@@ -175,7 +175,10 @@ describe('timeline', () => {
     ]);
   });
 
-  it('filters days by onlyWithCategory', () => {
+  it('filters days by onlyWithCategory and combines photo/learning with OR', () => {
     expect(filterTimelineDays(sampleVault, { onlyWithCategory: true })).toHaveLength(2);
+    expect(
+      filterTimelineDays(sampleVault, { onlyWithPhotos: true, onlyWithLearning: true }),
+    ).toHaveLength(2);
   });
 });
