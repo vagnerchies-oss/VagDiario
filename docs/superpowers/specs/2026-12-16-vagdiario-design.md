@@ -135,5 +135,15 @@ Além do escopo inicial, foram incorporadas as seguintes evoluções:
 - **Aprendizado do Dia:** campo secundário por data e aba dedicada **Aprendizados** para revisão rápida, também exportado na coluna `learning_of_the_day` do Power BI.
 - **Busca global e lista de dias preenchidos:** modal único para localizar registros por palavra, categoria, local ou data e listar todos os dias já preenchidos.
 - **Anexo de fotos (1 a 3 por dia):** compressão automática no navegador (`1280px`, JPEG `0.78`) e armazenamento criptografado em *store* separada no IndexedDB (`photos`), com opção de inclusão no backup `.json`.
-- **Endurecimento de segurança:** senha mínima de 8 caracteres, bloqueio automático (2 min em segundo plano / 5 min inativo), lembrete de backup, sanitização de URLs (`http:`/`https:`), validação de parâmetros e estrutura na importação de backup e CSP em `index.html`.
+- **Endurecimento de segurança:** senha mínima de 8 caracteres, bloqueio automático (2 min em segundo plano / 5 min inativo), lembrete de backup (14 dias), sanitização de URLs (`http:`/`https:`), validação de parâmetros e estrutura na importação de backup e CSP em `index.html`.
+
+---
+
+## 8. Evoluções Implementadas (v1.2 — MeuDiario)
+
+- **Identidade e Visual:** aplicativo renomeado para **MeuDiario** (mantendo `vagdiario-db` e formato `vagdiario-backup` para compatibilidade), paleta grafite (`#1e1f26`/`#262830`/`#2f313a`) com destaque lilás (`#a78bfa`), ícone atualizado em `public/icon.svg`, transição inicial suave para o login e bloqueio de *pull-to-refresh* em PWA.
+- **Editor e Categorias:** remoção da TAG `#Cidade` (cidade e coordenadas unificadas no cadastro de `@Local`), novas categorias `Ensaio` e `Trabalho`, inserção de `[Categoria]` na posição do cursor (inclusive no meio da frase), marcadores visuais `•` alinhados por linha, destaque lilás nas tags `@Local`, correção de condição de corrida (`vaultRef`) ao cadastrar `@Local` durante a escrita, e gerenciamento manual de categorias em **Ajustes** com confirmação e preservação de histórico.
+- **Fotos e Coordenadas:** suporte a `TAG (@Local)`, `Categoria` e `Observação` por foto; busca de coordenadas via **OpenStreetMap** quando online e **GPS do celular** (`navigator.geolocation`) como fallback offline.
+- **Timeline e Calendário:** aba dedicada **Timeline** com filtros `Com Fotos` e `Com Aprendizado` ativos por padrão e `Com Categoria` opcional, intervalo de datas (`De`/`Até`) via calendário visual com destaque nos dias preenchidos, e seção **Lembranças** (*1–5 anos*, *6 meses*, *1 mês* atrás para dias com foto ou aprendizado).
+
 

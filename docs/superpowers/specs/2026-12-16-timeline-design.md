@@ -1,4 +1,4 @@
-# VagDiário — Design da Timeline, Busca Rápida e Métricas Automáticas
+# MeuDiario — Design da Timeline, Busca Rápida e Métricas Automáticas
 
 **Data:** 2026-12-16  
 **Abordagem escolhida:** Carregamento sob demanda de fotos com paginação incremental (`15` dias por página), mantendo texto e métricas 100% em memória.
@@ -9,8 +9,9 @@
 
 ## 2. Busca e Filtros
 - **Busca por texto:** filtra dias cujo texto dos tópicos ou *Aprendizado do Dia* contenha a expressão (ignorando maiúsculas e acentos).
-- **Filtro por data:** seletor rápido de intervalo (`De` / `Até`) recolhível para não poluir a tela no celular.
-- **Chips de filtro rápido:** `Todos`, `Com Fotos`, `Com Aprendizado`, além de seleção rápida por **Categoria** ou **`@Local`**.
+- **Filtro por data:** intervalo (`De` / `Até`) com calendário visual destacando os dias preenchidos.
+- **Chips de filtro rápido:** `Com Fotos` e `Com Aprendizado` ativos por padrão (combinados com `OU`), além de `Com Categoria` opcional e seleção rápida por **Categoria** ou **`@Local`**.
+- **Lembranças:** exibe no topo registros de *1 a 5 anos*, *6 meses* e *1 mês* atrás quando houver foto ou aprendizado na data.
 
 ## 3. Métricas Automáticas e Clicáveis
 - Calculadas dinamicamente sobre os dias que correspondem ao filtro de busca/data atual:

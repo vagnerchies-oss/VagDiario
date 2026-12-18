@@ -40,6 +40,12 @@ export function App() {
   const [hasVault, setHasVault] = useState(false);
   const [cryptoKey, setCryptoKey] = useState<CryptoKey | null>(null);
   const [vault, setVault] = useState<VaultData | null>(null);
+  const vaultRef = useRef<VaultData | null>(null);
+
+  const commitVault = useCallback((nextVault: VaultData | null) => {
+    vaultRef.current = nextVault;
+    setVault(nextVault);
+  }, []);
 
   const [activeTab, setActiveTab] = useState<Tab>('diary');
   const [selectedDate, setSelectedDate] = useState<string>(getTodayIso);
@@ -81,7 +87,7 @@ export function App() {
   const handleCreateVault = async (password: string) => {
     const { key, data } = await initializeVault(password);
     setCryptoKey(key);
-    setVault(data);
+    commitVault(data);
     setHasVault(true);
   };
 
@@ -89,21 +95,21 @@ export function App() {
     const result = await unlockVault(password);
     if (!result) return false;
     setCryptoKey(result.key);
-    setVault(result.data);
+    commitVault(result.data);
     return true;
   };
 
   const handleRestoreBackup = async (backupJson: string, password: string) => {
     const result = await importEncryptedBackup(backupJson, password);
     setCryptoKey(result.key);
-    setVault(result.data);
+    commitVault(result.data);
     setHasVault(true);
   };
 
   const handleLock = useCallback(() => {
     setCryptoKey(null);
-    setVault(null);
-  }, []);
+    commitVault(null);
+  }, [commitVault]);
 
   // Auto-lock after 2 minutes in background or 5 minutes of inactivity
   useEffect(() => {
@@ -301,12 +307,13 @@ export function App() {
   };
 
   const handleUpdateDayText = (date: string, rawText: string, finalizePlaces = false) => {
-    if (!vault) return;
+    const currentVault = vaultRef.current;
+    if (!currentVault) return;
     const nowIso = new Date().toISOString();
-    const existingDay = vault.days[date];
+    const existingDay = currentVault.days[date];
     const { places: resolvedPlaces } = ensureCompletedPlaces(
       rawText,
-      vault.places,
+      currentVault.places,
       finalizePlaces,
       nowIso,
     );
@@ -318,7 +325,7 @@ export function App() {
       nowIso,
     );
 
-    const nextDays = { ...vault.days };
+    const nextDays = { ...currentVault.days };
     const existingLearning = existingDay?.learningOfTheDay ?? '';
     const existingPhotos = existingDay?.photoIds ?? [];
     if (
@@ -340,23 +347,24 @@ export function App() {
     }
 
     const nextVault: VaultData = {
-      ...vault,
+      ...currentVault,
       places: resolvedPlaces,
       days: nextDays,
       updatedAt: nowIso,
     };
-    setVault(nextVault);
+    commitVault(nextVault);
     persistVault(nextVault);
   };
 
   const handleUpdateLearning = (date: string, learningOfTheDay: string) => {
-    if (!vault) return;
+    const currentVault = vaultRef.current;
+    if (!currentVault) return;
     const nowIso = new Date().toISOString();
-    const existingDay = vault.days[date];
+    const existingDay = currentVault.days[date];
     const rawText = existingDay?.rawText ?? '';
     const topics = existingDay?.topics ?? [];
 
-    const nextDays = { ...vault.days };
+    const nextDays = { ...currentVault.days };
     const existingPhotos = existingDay?.photoIds ?? [];
     if (
       rawText.trim() === '' &&
@@ -377,11 +385,11 @@ export function App() {
     }
 
     const nextVault: VaultData = {
-      ...vault,
+      ...currentVault,
       days: nextDays,
       updatedAt: nowIso,
     };
-    setVault(nextVault);
+    commitVault(nextVault);
     persistVault(nextVault);
   };
 
@@ -394,10 +402,11 @@ export function App() {
     longitude?: number;
     googleMapsUrl?: string;
   }) => {
-    if (!vault) return;
+    const currentVault = vaultRef.current;
+    if (!currentVault) return;
     const nowIso = new Date().toISOString();
     const id = placeInput.id ?? crypto.randomUUID();
-    const existing = vault.places[id];
+    const existing = currentVault.places[id];
 
     const savedPlace: Place = {
       id,
@@ -412,12 +421,12 @@ export function App() {
     };
 
     const nextPlaces = {
-      ...vault.places,
+      ...currentVault.places,
       [id]: savedPlace,
     };
 
     // Re-parse days so any existing @/# mentions link to the new/updated place
-    const nextDays = { ...vault.days };
+    const nextDays = { ...currentVault.days };
     for (const [date, day] of Object.entries(nextDays)) {
       nextDays[date] = {
         ...day,
@@ -426,13 +435,13 @@ export function App() {
     }
 
     const nextVault: VaultData = {
-      ...vault,
+      ...currentVault,
       places: nextPlaces,
       days: nextDays,
       updatedAt: nowIso,
     };
 
-    setVault(nextVault);
+    commitVault(nextVault);
     persistVault(nextVault);
 
     const insertCb = placeModal.onCreatedInsert;
