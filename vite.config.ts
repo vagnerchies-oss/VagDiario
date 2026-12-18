@@ -12,8 +12,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
       manifest: {
-        name: 'VagDiário',
-        short_name: 'VagDiário',
+        name: 'MeuDiario',
+        short_name: 'MeuDiario',
         description: 'Diário pessoal mobile-first criptografado com tópicos, lugares e exportação para Power BI e Google Maps.',
         theme_color: '#1e1f26',
         background_color: '#1e1f26',

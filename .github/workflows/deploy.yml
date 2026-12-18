@@ -1,4 +1,4 @@
-name: Deploy VagDiário to GitHub Pages
+name: Deploy MeuDiario to GitHub Pages
 
 on:
   push:

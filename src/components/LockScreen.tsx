@@ -81,7 +81,7 @@ export function LockScreen({
             {hasVault ? <Lock className="w-5 h-5" /> : <ShieldCheck className="w-5 h-5" />}
           </div>
           <div>
-            <h1 className="text-xl font-bold tracking-tight">VagDiário</h1>
+            <h1 className="text-xl font-bold tracking-tight">MeuDiario</h1>
             <p className="text-xs text-zinc-400 mt-0.5">
               {pendingBackupJson
                 ? 'Restaurar backup criptografado'

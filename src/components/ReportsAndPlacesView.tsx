@@ -82,7 +82,7 @@ export function ReportsAndPlacesView({
             type="button"
             onClick={() =>
               downloadTextFile(
-                `vagdiario-topicos-${today}.csv`,
+                `meudiario-topicos-${today}.csv`,
                 exportTopicsCsv(vault),
                 'text/csv;charset=utf-8',
               )
@@ -97,7 +97,7 @@ export function ReportsAndPlacesView({
             type="button"
             onClick={() =>
               downloadTextFile(
-                `vagdiario-topicos-${today}.json`,
+                `meudiario-topicos-${today}.json`,
                 exportTopicsJson(vault),
                 'application/json;charset=utf-8',
               )
@@ -112,7 +112,7 @@ export function ReportsAndPlacesView({
             type="button"
             onClick={() =>
               downloadTextFile(
-                `vagdiario-locais-${today}.kml`,
+                `meudiario-locais-${today}.kml`,
                 exportPlacesKml(vault),
                 'application/vnd.google-earth.kml+xml;charset=utf-8',
               )
@@ -127,7 +127,7 @@ export function ReportsAndPlacesView({
             type="button"
             onClick={() =>
               downloadTextFile(
-                `vagdiario-locais-${today}.csv`,
+                `meudiario-locais-${today}.csv`,
                 exportPlacesCsv(vault),
                 'text/csv;charset=utf-8',
               )

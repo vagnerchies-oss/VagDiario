@@ -515,11 +515,11 @@ export function App() {
       <div className="min-h-screen bg-[#1e1f26] text-zinc-200 flex flex-col items-center justify-center gap-3">
         <img
           src="./icon.svg"
-          alt="VagDiário"
+          alt="MeuDiario"
           className="w-16 h-16 rounded-2xl shadow-lg animate-pulse"
         />
         <span className="text-sm font-semibold tracking-tight text-zinc-300">
-          VagDiário
+          MeuDiario
         </span>
       </div>
     );

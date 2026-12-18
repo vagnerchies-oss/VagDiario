@@ -1,4 +1,4 @@
-# VagDiário
+# MeuDiario
 
 Diário pessoal *mobile-first* 100% local, criptografado e gratuito (PWA), projetado para uso no celular com exportação para **Power BI** e **Google My Maps**.
 
@@ -22,7 +22,7 @@ Diário pessoal *mobile-first* 100% local, criptografado e gratuito (PWA), proje
   - **Backup:** arquivo `.json` criptografado (com opção de incluir ou não as fotos comprimidas) para restaurar em outro celular.
 
 ## Publicação gratuita no GitHub Pages
-1. Crie um repositório **Público** no GitHub (ex.: `vagdiario`) e envie este projeto para a branch `main`.
+1. Crie um repositório **Público** no GitHub (ex.: `meudiario`) e envie este projeto para a branch `main`.
 2. No GitHub, vá em **Settings → Pages** e em **Build and deployment → Source** selecione **GitHub Actions**.
 3. O workflow em `.github/workflows/deploy.yml` (Node.js 24) executará os testes, o build e publicará o PWA automaticamente.
 4. No celular, abra a URL do GitHub Pages e toque em **"Adicionar à tela inicial"** / **"Instalar aplicativo"**.

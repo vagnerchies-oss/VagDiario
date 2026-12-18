@@ -173,7 +173,7 @@ export function exportPlacesKml(vault: VaultData): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2">
   <Document>
-    <name>VagDiário - Locais Visitados</name>
+    <name>MeuDiario - Locais Visitados</name>
 ${placemarks}
   </Document>
 </kml>`;

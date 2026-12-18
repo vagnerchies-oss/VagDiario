@@ -76,7 +76,7 @@ export function SettingsView({
     try {
       const json = await onExportBackup(includePhotosInBackup);
       downloadTextFile(
-        `vagdiario-backup-${getTodayIso()}.json`,
+        `meudiario-backup-${getTodayIso()}.json`,
         json,
         'application/json;charset=utf-8',
       );
