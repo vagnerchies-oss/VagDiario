@@ -192,8 +192,9 @@ export function App() {
     date: string,
     items: Array<{ file: File; note?: string; tag?: string; category?: string }>,
   ) => {
-    if (!vault || !cryptoKey) return;
-    const existingDay = vault.days[date];
+    const currentVault = vaultRef.current;
+    if (!currentVault || !cryptoKey) return;
+    const existingDay = currentVault.days[date];
     const existingIds = existingDay?.photoIds ?? [];
     const remainingSlots = Math.max(0, 3 - existingIds.length);
     if (remainingSlots === 0) return;
@@ -224,22 +225,26 @@ export function App() {
         newPhotos.push(photo);
       }
 
-      const nextDays = { ...vault.days };
+      const latestVault = vaultRef.current ?? currentVault;
+      const latestDay = latestVault.days[date];
+      const latestIds = latestDay?.photoIds ?? [];
+
+      const nextDays = { ...latestVault.days };
       nextDays[date] = {
         date,
-        rawText: existingDay?.rawText ?? '',
-        learningOfTheDay: existingDay?.learningOfTheDay,
-        photoIds: [...existingIds, ...newIds],
-        topics: existingDay?.topics ?? [],
+        rawText: latestDay?.rawText ?? '',
+        learningOfTheDay: latestDay?.learningOfTheDay,
+        photoIds: [...latestIds, ...newIds],
+        topics: latestDay?.topics ?? [],
         updatedAt: nowIso,
       };
 
       const nextVault: VaultData = {
-        ...vault,
+        ...latestVault,
         days: nextDays,
         updatedAt: nowIso,
       };
-      setVault(nextVault);
+      commitVault(nextVault);
       if (date === selectedDate) {
         setDayPhotos((prev) => [...prev, ...newPhotos]);
       }
@@ -270,15 +275,18 @@ export function App() {
   };
 
   const handleDeletePhoto = async (date: string, photoId: string) => {
-    if (!vault) return;
+    if (!vaultRef.current) return;
     await deleteEncryptedPhoto(photoId);
 
+    const currentVault = vaultRef.current;
+    if (!currentVault) return;
+
     const nowIso = new Date().toISOString();
-    const existingDay = vault.days[date];
+    const existingDay = currentVault.days[date];
     if (!existingDay) return;
 
     const nextPhotoIds = (existingDay.photoIds ?? []).filter((id) => id !== photoId);
-    const nextDays = { ...vault.days };
+    const nextDays = { ...currentVault.days };
     if (
       existingDay.rawText.trim() === '' &&
       existingDay.topics.length === 0 &&
@@ -295,11 +303,11 @@ export function App() {
     }
 
     const nextVault: VaultData = {
-      ...vault,
+      ...currentVault,
       days: nextDays,
       updatedAt: nowIso,
     };
-    setVault(nextVault);
+    commitVault(nextVault);
     if (date === selectedDate) {
       setDayPhotos((prev) => prev.filter((p) => p.id !== photoId));
     }

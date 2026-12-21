@@ -80,6 +80,7 @@ export function DiaryEditor({
   const [editPhotoCategory, setEditPhotoCategory] = useState('');
   const [editPhotoNote, setEditPhotoNote] = useState('');
   const [pendingPhotos, setPendingPhotos] = useState<PendingPhotoItem[]>([]);
+  const [pendingDeletePhoto, setPendingDeletePhoto] = useState<DecryptedPhoto | null>(null);
 
   const handlePhotoInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -556,7 +557,7 @@ export function DiaryEditor({
                 </button>
                 <button
                   type="button"
-                  onClick={() => onDeletePhoto(selectedDate, photo.id)}
+                  onClick={() => setPendingDeletePhoto(photo)}
                   aria-label="Remover foto"
                   className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#262830] border border-white/[0.14] text-zinc-300 hover:text-rose-400 flex items-center justify-center"
                 >
@@ -795,6 +796,47 @@ export function DiaryEditor({
             >
               Salvar Foto
             </button>
+          </div>
+        </div>
+      )}
+
+      {pendingDeletePhoto && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="w-full max-w-sm bg-[#262830] border border-white/[0.10] rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+            <div className="flex items-center gap-3">
+              <img
+                src={pendingDeletePhoto.dataUrl}
+                alt={pendingDeletePhoto.note || 'Foto selecionada'}
+                className="w-14 h-14 rounded-2xl object-cover border border-white/[0.12] shrink-0"
+              />
+              <div>
+                <h3 className="text-sm font-bold text-zinc-100">Excluir foto do diário?</h3>
+                <p className="text-xs text-zinc-400 mt-0.5">
+                  Essa ação remove a foto permanentemente deste dia.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setPendingDeletePhoto(null)}
+                className="flex-1 py-2.5 rounded-2xl bg-[#2f313a] border border-white/[0.10] text-zinc-200 text-xs font-medium active:scale-95 transition"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const target = pendingDeletePhoto;
+                  setPendingDeletePhoto(null);
+                  await onDeletePhoto(selectedDate, target.id);
+                }}
+                className="flex-1 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-semibold active:scale-95 transition"
+              >
+                Confirmar exclusão
+              </button>
+            </div>
           </div>
         </div>
       )}

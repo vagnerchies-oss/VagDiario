@@ -41,6 +41,7 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const [photosById, setPhotosById] = useState<Record<string, DecryptedPhoto>>({});
+  const [attemptedPhotoIds, setAttemptedPhotoIds] = useState<Set<string>>(() => new Set());
   const [lightboxPhoto, setLightboxPhoto] = useState<DecryptedPhoto | null>(null);
 
   // All recorded days used for automatic metrics across the period
@@ -110,7 +111,7 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
     const missingIds: string[] = [];
     for (const day of visibleDays) {
       for (const id of day.photoIds ?? []) {
-        if (!photosById[id]) {
+        if (!photosById[id] && !attemptedPhotoIds.has(id)) {
           missingIds.push(id);
         }
       }
@@ -120,20 +121,27 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
 
     let cancelled = false;
     loadEncryptedPhotosByIds(cryptoKey, missingIds).then((loaded) => {
-      if (cancelled || loaded.length === 0) return;
-      setPhotosById((prev) => {
-        const next = { ...prev };
-        for (const p of loaded) {
-          next[p.id] = p;
-        }
+      if (cancelled) return;
+      setAttemptedPhotoIds((prev) => {
+        const next = new Set(prev);
+        for (const id of missingIds) next.add(id);
         return next;
       });
+      if (loaded.length > 0) {
+        setPhotosById((prev) => {
+          const next = { ...prev };
+          for (const p of loaded) {
+            next[p.id] = p;
+          }
+          return next;
+        });
+      }
     });
 
     return () => {
       cancelled = true;
     };
-  }, [visibleDays, cryptoKey, photosById]);
+  }, [visibleDays, cryptoKey, photosById, attemptedPhotoIds]);
 
   const handleMetricClick = (metric: TimelineMetric) => {
     setVisibleCount(PAGE_SIZE);
@@ -383,7 +391,23 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
         ) : (
           <div className="space-y-3">
             {visibleDays.map((day) => {
-              const dayPhotoIds = day.photoIds ?? [];
+              const dayPhotoIds = (day.photoIds ?? []).filter(
+                (id) => Boolean(photosById[id]) || !attemptedPhotoIds.has(id),
+              );
+              const hasLearning = Boolean(day.learningOfTheDay && day.learningOfTheDay.trim() !== '');
+              const categoryTopics =
+                onlyWithCategory || selectedCategory
+                  ? day.topics.filter((t) =>
+                      selectedCategory
+                        ? t.category?.toLowerCase() === selectedCategory.toLowerCase()
+                        : Boolean(t.category),
+                    )
+                  : [];
+
+              if (dayPhotoIds.length === 0 && !hasLearning && categoryTopics.length === 0) {
+                return null;
+              }
+
               const dayCategories = Array.from(
                 new Set(
                   day.topics
