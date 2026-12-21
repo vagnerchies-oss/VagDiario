@@ -8,6 +8,7 @@ export interface Place {
   latitude?: number;
   longitude?: number;
   googleMapsUrl?: string;
+  lastUsedAt?: string;
   createdAt: string;
   updatedAt: string;
 }

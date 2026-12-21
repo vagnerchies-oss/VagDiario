@@ -4,6 +4,7 @@ import type { DecryptedPhoto, Place, PlaceType, VaultData } from './types/diary'
 import { getTodayIso } from './lib/dateUtils';
 import { createCategoryItem, getActiveCategories } from './lib/categories';
 import { ensureCompletedPlaces, parseDayTopics } from './lib/topicParser';
+import { bumpPlacesLastUsed, findPlaceIdByTag } from './lib/placeUsage';
 import { shouldShowBackupReminder } from './lib/diarySearch';
 import { compressImageFile } from './lib/imageCompression';
 import {
@@ -229,6 +230,13 @@ export function App() {
       const latestDay = latestVault.days[date];
       const latestIds = latestDay?.photoIds ?? [];
 
+      const photoPlaceIds = new Set<string>();
+      for (const item of items) {
+        const matchedId = findPlaceIdByTag(latestVault.places, item.tag);
+        if (matchedId) photoPlaceIds.add(matchedId);
+      }
+      const nextPlaces = bumpPlacesLastUsed(latestVault.places, photoPlaceIds, nowIso);
+
       const nextDays = { ...latestVault.days };
       nextDays[date] = {
         date,
@@ -241,6 +249,7 @@ export function App() {
 
       const nextVault: VaultData = {
         ...latestVault,
+        places: nextPlaces,
         days: nextDays,
         updatedAt: nowIso,
       };
@@ -272,6 +281,24 @@ export function App() {
     };
     await saveEncryptedPhoto(cryptoKey, updated);
     setDayPhotos((prev) => prev.map((p) => (p.id === photoId ? updated : p)));
+
+    const currentVault = vaultRef.current;
+    if (currentVault && updated.tag) {
+      const matchedPlaceId = findPlaceIdByTag(currentVault.places, updated.tag);
+      if (matchedPlaceId) {
+        const nowIso = new Date().toISOString();
+        const nextPlaces = bumpPlacesLastUsed(currentVault.places, [matchedPlaceId], nowIso);
+        if (nextPlaces !== currentVault.places) {
+          const nextVault: VaultData = {
+            ...currentVault,
+            places: nextPlaces,
+            updatedAt: nowIso,
+          };
+          commitVault(nextVault);
+          persistVault(nextVault);
+        }
+      }
+    }
   };
 
   const handleDeletePhoto = async (date: string, photoId: string) => {
@@ -333,6 +360,20 @@ export function App() {
       nowIso,
     );
 
+    const usedPlaceIds = new Set<string>();
+    for (const id of Object.keys(resolvedPlaces)) {
+      if (!currentVault.places[id]) {
+        usedPlaceIds.add(id);
+      }
+    }
+    for (const topic of topics) {
+      if (topic.updatedAt === nowIso) {
+        for (const id of topic.restaurantIds) usedPlaceIds.add(id);
+        for (const id of topic.cityIds) usedPlaceIds.add(id);
+      }
+    }
+    const placesWithUsage = bumpPlacesLastUsed(resolvedPlaces, usedPlaceIds, nowIso);
+
     const nextDays = { ...currentVault.days };
     const existingLearning = existingDay?.learningOfTheDay ?? '';
     const existingPhotos = existingDay?.photoIds ?? [];
@@ -356,7 +397,7 @@ export function App() {
 
     const nextVault: VaultData = {
       ...currentVault,
-      places: resolvedPlaces,
+      places: placesWithUsage,
       days: nextDays,
       updatedAt: nowIso,
     };
@@ -424,6 +465,7 @@ export function App() {
       latitude: placeInput.latitude,
       longitude: placeInput.longitude,
       googleMapsUrl: placeInput.googleMapsUrl,
+      lastUsedAt: existing?.lastUsedAt ?? nowIso,
       createdAt: existing?.createdAt ?? nowIso,
       updatedAt: nowIso,
     };

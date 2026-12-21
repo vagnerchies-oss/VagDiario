@@ -129,9 +129,11 @@ export function DiaryEditor({
   const activeCategories = useMemo(() => getActiveCategories(vault), [vault]);
   const sortedPlaces = useMemo(
     () =>
-      Object.values(vault.places).sort((a, b) =>
-        a.name.localeCompare(b.name, 'pt-BR'),
-      ),
+      Object.values(vault.places).sort((a, b) => {
+        const aTime = a.lastUsedAt ?? a.createdAt;
+        const bTime = b.lastUsedAt ?? b.createdAt;
+        return bTime.localeCompare(aTime) || a.name.localeCompare(b.name, 'pt-BR');
+      }),
     [vault.places],
   );
   const highlightedLines = useMemo(() => {
@@ -510,7 +512,7 @@ export function DiaryEditor({
               setCursorPos(e.currentTarget.selectionStart ?? 0);
             }}
             placeholder={
-              'Escreva seus tópicos do dia sem ordem fixa...\n\nCada linha vira um tópico separado para o Power BI.\nUse @ para locais.'
+              'Escreva seus tópicos do dia sem ordem fixa...\n\n\nCrie categorias e use @ para locais.'
             }
             className="relative w-full h-full resize-none bg-transparent pl-7 pr-3.5 py-3.5 text-base leading-7 text-transparent caret-zinc-100 placeholder:text-zinc-500 focus:outline-none selection:bg-violet-500/30"
           />

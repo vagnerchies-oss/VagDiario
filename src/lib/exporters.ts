@@ -1,5 +1,6 @@
 import type { Place, Topic, VaultData } from '../types/diary';
 import { buildGoogleMapsLink } from './mapsUrl';
+import { getPlaceLastUsedTimestamp } from './placeUsage';
 
 function csvEscape(value: string | number | undefined | null): string {
   const str = value === undefined || value === null ? '' : String(value);
@@ -141,7 +142,15 @@ export function buildPlaceVisitSummaries(vault: VaultData): PlaceVisitSummary[] 
         topics: entry.topics,
       };
     })
-    .sort((a, b) => b.visitCount - a.visitCount || a.place.name.localeCompare(b.place.name, 'pt-BR'));
+    .sort((a, b) => {
+      const aLast = getPlaceLastUsedTimestamp(a.place, a.topics);
+      const bLast = getPlaceLastUsedTimestamp(b.place, b.topics);
+      return (
+        bLast.localeCompare(aLast) ||
+        b.visitCount - a.visitCount ||
+        a.place.name.localeCompare(b.place.name, 'pt-BR')
+      );
+    });
 }
 
 export function exportPlacesKml(vault: VaultData): string {
