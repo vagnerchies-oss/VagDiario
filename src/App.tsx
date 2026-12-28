@@ -639,6 +639,7 @@ export function App() {
         {activeTab === 'places' && (
           <ReportsAndPlacesView
             vault={vault}
+            cryptoKey={cryptoKey}
             onAddPlace={(type) => setPlaceModal({ open: true, defaultType: type })}
             onEditPlace={(place) => setPlaceModal({ open: true, initialPlace: place })}
             onDeletePlace={handleDeletePlace}

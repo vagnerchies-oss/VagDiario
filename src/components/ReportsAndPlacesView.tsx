@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Download,
   ExternalLink,
@@ -8,7 +8,7 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
-import type { Place, PlaceType, VaultData } from '../types/diary';
+import type { DecryptedPhoto, Place, PlaceType, VaultData } from '../types/diary';
 import {
   buildPlaceVisitSummaries,
   exportPlacesCsv,
@@ -19,9 +19,11 @@ import {
 import { buildGoogleMapsLink, sanitizeHttpUrl } from '../lib/mapsUrl';
 import { downloadTextFile } from '../lib/download';
 import { getTodayIso } from '../lib/dateUtils';
+import { loadEncryptedPhotosByIds } from '../lib/storage';
 
 interface ReportsAndPlacesViewProps {
   vault: VaultData;
+  cryptoKey: CryptoKey;
   onAddPlace: (type: PlaceType) => void;
   onEditPlace: (place: Place) => void;
   onDeletePlace: (placeId: string) => void;
@@ -29,13 +31,53 @@ interface ReportsAndPlacesViewProps {
 
 export function ReportsAndPlacesView({
   vault,
+  cryptoKey,
   onAddPlace,
   onEditPlace,
   onDeletePlace,
 }: ReportsAndPlacesViewProps) {
   const [search, setSearch] = useState('');
+  const [loadedPhotos, setLoadedPhotos] = useState<DecryptedPhoto[]>([]);
 
-  const summaries = useMemo(() => buildPlaceVisitSummaries(vault), [vault]);
+  const allPhotoIdsKey = useMemo(() => {
+    const ids: string[] = [];
+    for (const day of Object.values(vault.days)) {
+      if (day.photoIds) {
+        ids.push(...day.photoIds);
+      }
+    }
+    return ids.join(',');
+  }, [vault.days]);
+
+  useEffect(() => {
+    const ids = allPhotoIdsKey ? allPhotoIdsKey.split(',') : [];
+    if (ids.length === 0) {
+      setLoadedPhotos([]);
+      return;
+    }
+
+    let cancelled = false;
+    loadEncryptedPhotosByIds(cryptoKey, ids)
+      .then((photos) => {
+        if (!cancelled) {
+          setLoadedPhotos(photos);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLoadedPhotos([]);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [cryptoKey, allPhotoIdsKey]);
+
+  const summaries = useMemo(
+    () => buildPlaceVisitSummaries(vault, loadedPhotos),
+    [vault, loadedPhotos],
+  );
 
   const filteredSummaries = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -113,7 +155,7 @@ export function ReportsAndPlacesView({
             onClick={() =>
               downloadTextFile(
                 `meudiario-locais-${today}.kml`,
-                exportPlacesKml(vault),
+                exportPlacesKml(vault, loadedPhotos),
                 'application/vnd.google-earth.kml+xml;charset=utf-8',
               )
             }
@@ -128,7 +170,7 @@ export function ReportsAndPlacesView({
             onClick={() =>
               downloadTextFile(
                 `meudiario-locais-${today}.csv`,
-                exportPlacesCsv(vault),
+                exportPlacesCsv(vault, loadedPhotos),
                 'text/csv;charset=utf-8',
               )
             }
@@ -250,6 +292,8 @@ export function ReportsAndPlacesView({
                   <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-400">
                     <span>
                       {s.visitCount} {s.visitCount === 1 ? 'registro' : 'registros'}
+                      {s.photoCount > 0 &&
+                        ` (${s.photoCount} ${s.photoCount === 1 ? 'foto' : 'fotos'})`}
                     </span>
                     <span>·</span>
                     <span>

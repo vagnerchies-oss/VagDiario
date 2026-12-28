@@ -45,10 +45,20 @@ export function bumpPlacesLastUsed(
   return nextPlaces;
 }
 
-export function getPlaceLastUsedTimestamp(place: Place, topics: Topic[]): string {
+export function getPlaceLastUsedTimestamp(
+  place: Place,
+  topics: Topic[],
+  photos: Array<{ createdAt?: string }> = [],
+): string {
   let latest = place.lastUsedAt ?? place.createdAt ?? place.updatedAt ?? '';
   for (const topic of topics) {
     const candidate = topic.updatedAt || topic.createdAt || '';
+    if (candidate > latest) {
+      latest = candidate;
+    }
+  }
+  for (const photo of photos) {
+    const candidate = photo.createdAt || '';
     if (candidate > latest) {
       latest = candidate;
     }

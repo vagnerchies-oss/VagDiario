@@ -1,6 +1,6 @@
-import type { Place, Topic, VaultData } from '../types/diary';
+import type { DecryptedPhoto, Place, Topic, VaultData } from '../types/diary';
 import { buildGoogleMapsLink } from './mapsUrl';
-import { getPlaceLastUsedTimestamp } from './placeUsage';
+import { findPlaceIdByTag, getPlaceLastUsedTimestamp } from './placeUsage';
 
 function csvEscape(value: string | number | undefined | null): string {
   const str = value === undefined || value === null ? '' : String(value);
@@ -105,15 +105,20 @@ export function exportTopicsJson(vault: VaultData): string {
 export interface PlaceVisitSummary {
   place: Place;
   visitCount: number;
+  photoCount: number;
   dates: string[];
   topics: Topic[];
+  photos: DecryptedPhoto[];
 }
 
-export function buildPlaceVisitSummaries(vault: VaultData): PlaceVisitSummary[] {
-  const map = new Map<string, { dates: Set<string>; topics: Topic[] }>();
+export function buildPlaceVisitSummaries(
+  vault: VaultData,
+  photos: DecryptedPhoto[] = [],
+): PlaceVisitSummary[] {
+  const map = new Map<string, { dates: Set<string>; topics: Topic[]; photos: DecryptedPhoto[] }>();
 
   for (const place of Object.values(vault.places)) {
-    map.set(place.id, { dates: new Set<string>(), topics: [] });
+    map.set(place.id, { dates: new Set<string>(), topics: [], photos: [] });
   }
 
   const sortedDates = Object.keys(vault.days).sort();
@@ -131,20 +136,32 @@ export function buildPlaceVisitSummaries(vault: VaultData): PlaceVisitSummary[] 
     }
   }
 
+  for (const photo of photos) {
+    const placeId = findPlaceIdByTag(vault.places, photo.tag);
+    if (!placeId) continue;
+    const entry = map.get(placeId);
+    if (entry) {
+      entry.dates.add(photo.date);
+      entry.photos.push(photo);
+    }
+  }
+
   return Object.values(vault.places)
     .map((place) => {
       const entry = map.get(place.id)!;
       const dates = Array.from(entry.dates).sort();
       return {
         place,
-        visitCount: entry.topics.length,
+        visitCount: entry.topics.length + entry.photos.length,
+        photoCount: entry.photos.length,
         dates,
         topics: entry.topics,
+        photos: entry.photos,
       };
     })
     .sort((a, b) => {
-      const aLast = getPlaceLastUsedTimestamp(a.place, a.topics);
-      const bLast = getPlaceLastUsedTimestamp(b.place, b.topics);
+      const aLast = getPlaceLastUsedTimestamp(a.place, a.topics, a.photos);
+      const bLast = getPlaceLastUsedTimestamp(b.place, b.topics, b.photos);
       return (
         bLast.localeCompare(aLast) ||
         b.visitCount - a.visitCount ||
@@ -153,8 +170,8 @@ export function buildPlaceVisitSummaries(vault: VaultData): PlaceVisitSummary[] 
     });
 }
 
-export function exportPlacesKml(vault: VaultData): string {
-  const summaries = buildPlaceVisitSummaries(vault).filter(
+export function exportPlacesKml(vault: VaultData, photos: DecryptedPhoto[] = []): string {
+  const summaries = buildPlaceVisitSummaries(vault, photos).filter(
     (s) => typeof s.place.latitude === 'number' && typeof s.place.longitude === 'number',
   );
 
@@ -167,7 +184,13 @@ export function exportPlacesKml(vault: VaultData): string {
         s.topics.length > 0
           ? `\n\nRegistros:\n${s.topics.map((t) => `• [${t.date}] ${t.text}`).join('\n')}`
           : '';
-      const description = `${typeLabel}${cityLine}${datesLine}${notesLine}`;
+      const photosLine =
+        s.photos.length > 0
+          ? `\n\nFotos (${s.photos.length}):\n${s.photos
+              .map((p) => `• [${p.date}]${p.note ? ` ${p.note}` : ' Foto registrada'}`)
+              .join('\n')}`
+          : '';
+      const description = `${typeLabel}${cityLine}${datesLine}${notesLine}${photosLine}`;
 
       return `    <Placemark>
       <name>${xmlEscape(s.place.name)}</name>
@@ -188,7 +211,7 @@ ${placemarks}
 </kml>`;
 }
 
-export function exportPlacesCsv(vault: VaultData): string {
+export function exportPlacesCsv(vault: VaultData, photos: DecryptedPhoto[] = []): string {
   const headers = [
     'place_id',
     'name',
@@ -201,7 +224,7 @@ export function exportPlacesCsv(vault: VaultData): string {
     'google_maps_url',
   ];
 
-  const summaries = buildPlaceVisitSummaries(vault);
+  const summaries = buildPlaceVisitSummaries(vault, photos);
   const lines = [
     headers.join(','),
     ...summaries.map((s) => {

@@ -55,4 +55,40 @@ describe('placeUsage & sorting', () => {
 
     expect(summaries.map((s) => s.place.id)).toEqual(['p1', 'p2']);
   });
+
+  it('counts places linked via photo tags in visit summaries', () => {
+    const vault: VaultData = {
+      version: 1,
+      updatedAt: '2026-12-28T15:00:00Z',
+      places: {
+        p1: makePlace('p1', 'Mirante da Serra', '2026-12-28T14:00:00Z'),
+      },
+      days: {
+        '2026-12-28': {
+          date: '2026-12-28',
+          rawText: '',
+          photoIds: ['ph1'],
+          topics: [],
+          updatedAt: '2026-12-28T14:05:00Z',
+        },
+      },
+    };
+
+    const summaries = buildPlaceVisitSummaries(vault, [
+      {
+        id: 'ph1',
+        date: '2026-12-28',
+        dataUrl: 'data:image/webp;base64,abc',
+        width: 800,
+        height: 600,
+        sizeBytes: 1234,
+        tag: '@Mirante da Serra',
+        createdAt: '2026-12-28T14:05:00Z',
+      },
+    ]);
+
+    expect(summaries[0].visitCount).toBe(1);
+    expect(summaries[0].photoCount).toBe(1);
+    expect(summaries[0].dates).toEqual(['2026-12-28']);
+  });
 });
