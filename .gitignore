@@ -13,3 +13,4 @@ meudiario-*.json
 meudiario-*.csv
 meudiario-*.kml
 .DS_Store
+.agents/
