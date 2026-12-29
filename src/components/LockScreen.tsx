@@ -19,10 +19,19 @@ export function LockScreen({
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [pendingBackupJson, setPendingBackupJson] = useState<string | null>(null);
+  const [failedAttempts, setFailedAttempts] = useState(0);
+  const [cooldownUntil, setCooldownUntil] = useState(0);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    const now = Date.now();
+    if (now < cooldownUntil) {
+      const waitSeconds = Math.ceil((cooldownUntil - now) / 1000);
+      setError(`Aguarde ${waitSeconds}s antes de tentar novamente.`);
+      return;
+    }
 
     if (!password) {
       setError('Digite sua senha.');
@@ -33,6 +42,8 @@ export function LockScreen({
     try {
       if (pendingBackupJson) {
         await onRestoreBackup(pendingBackupJson, password);
+        setFailedAttempts(0);
+        setCooldownUntil(0);
         return;
       }
 
@@ -51,7 +62,18 @@ export function LockScreen({
       } else {
         const ok = await onUnlockVault(password);
         if (!ok) {
-          setError('Senha incorreta.');
+          const nextAttempts = failedAttempts + 1;
+          setFailedAttempts(nextAttempts);
+          if (nextAttempts >= 3) {
+            const delayMs = Math.min(30_000, 1000 * 2 ** (nextAttempts - 3));
+            setCooldownUntil(Date.now() + delayMs);
+            setError(`Senha incorreta. Aguarde ${Math.ceil(delayMs / 1000)}s para tentar novamente.`);
+          } else {
+            setError('Senha incorreta.');
+          }
+        } else {
+          setFailedAttempts(0);
+          setCooldownUntil(0);
         }
       }
     } catch (err) {
@@ -100,6 +122,7 @@ export function LockScreen({
             <input
               type="password"
               autoFocus
+              autoComplete={hasVault && !pendingBackupJson ? 'current-password' : 'new-password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Digite sua senha"
@@ -114,6 +137,7 @@ export function LockScreen({
               </label>
               <input
                 type="password"
+                autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Repita sua senha"

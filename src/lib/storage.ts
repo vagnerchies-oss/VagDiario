@@ -18,6 +18,25 @@ const META_STORE = 'meta';
 const VAULT_STORE = 'vault';
 const PHOTOS_STORE = 'photos';
 const VAULT_RECORD_ID = 'main';
+const MAX_BACKUP_BYTES = 50 * 1024 * 1024; // 50 MB
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isValidEnvelope(value: unknown): value is EncryptedEnvelope {
+  if (!isPlainRecord(value)) return false;
+  if (value.v !== 1 || typeof value.iv !== 'string' || typeof value.ciphertext !== 'string') {
+    return false;
+  }
+  try {
+    return decodeSalt(value.iv).byteLength === 12;
+  } catch {
+    return false;
+  }
+}
 
 interface VagDiarioDB {
   meta: {
@@ -88,8 +107,10 @@ export async function initializeVault(
   const data = createEmptyVaultData();
   const envelope = await encryptJson(key, data);
 
-  await db.put(META_STORE, meta);
-  await db.put(VAULT_STORE, { id: VAULT_RECORD_ID, envelope });
+  const tx = db.transaction([META_STORE, VAULT_STORE], 'readwrite');
+  await tx.objectStore(META_STORE).put(meta);
+  await tx.objectStore(VAULT_STORE).put({ id: VAULT_RECORD_ID, envelope });
+  await tx.done;
 
   return { key, data };
 }
@@ -162,11 +183,14 @@ export async function changeVaultPassword(
     reencryptedPhotos.push({ id: photoRecord.id, envelope: newPhotoEnvelope });
   }
 
-  await db.put(META_STORE, newMeta);
-  await db.put(VAULT_STORE, { id: VAULT_RECORD_ID, envelope });
+  const tx = db.transaction([META_STORE, VAULT_STORE, PHOTOS_STORE], 'readwrite');
+  await tx.objectStore(META_STORE).put(newMeta);
+  await tx.objectStore(VAULT_STORE).put({ id: VAULT_RECORD_ID, envelope });
+  const photosStore = tx.objectStore(PHOTOS_STORE);
   for (const photoRecord of reencryptedPhotos) {
-    await db.put(PHOTOS_STORE, photoRecord);
+    await photosStore.put(photoRecord);
   }
+  await tx.done;
 
   return newKey;
 }
@@ -237,8 +261,17 @@ export async function importEncryptedBackup(
   backupJson: string,
   password: string,
 ): Promise<{ key: CryptoKey; data: VaultData }> {
+  if (backupJson.length > MAX_BACKUP_BYTES) {
+    throw new Error('Arquivo de backup excede o limite permitido (50 MB).');
+  }
+
   const parsed = JSON.parse(backupJson) as EncryptedBackupFile;
-  if (parsed?.format !== 'vagdiario-backup' || parsed?.version !== 1 || !parsed.meta || !parsed.payload) {
+  if (
+    parsed?.format !== 'vagdiario-backup' ||
+    parsed?.version !== 1 ||
+    !isPlainRecord(parsed.meta) ||
+    !isValidEnvelope(parsed.payload)
+  ) {
     throw new Error('Arquivo de backup inválido.');
   }
 
@@ -249,12 +282,21 @@ export async function importEncryptedBackup(
     iterations < 50_000 ||
     iterations > 1_000_000 ||
     typeof saltStr !== 'string' ||
-    !verifier
+    !isValidEnvelope(verifier)
   ) {
     throw new Error('Parâmetros criptográficos do backup inválidos.');
   }
 
-  const salt = decodeSalt(saltStr);
+  let salt: Uint8Array;
+  try {
+    salt = decodeSalt(saltStr);
+  } catch {
+    throw new Error('Salt do backup inválido.');
+  }
+  if (salt.byteLength < 16) {
+    throw new Error('Salt do backup inválido.');
+  }
+
   const key = await deriveKey(password, salt, iterations);
   const valid = await verifyPasswordKey(key, verifier);
   if (!valid) {
@@ -262,35 +304,83 @@ export async function importEncryptedBackup(
   }
 
   const data = await decryptJson<VaultData>(key, parsed.payload);
-  if (
-    !data ||
-    typeof data !== 'object' ||
-    typeof data.days !== 'object' ||
-    data.days === null ||
-    typeof data.places !== 'object' ||
-    data.places === null
-  ) {
+  if (!isPlainRecord(data) || !isPlainRecord(data.days) || !isPlainRecord(data.places)) {
     throw new Error('Estrutura de dados do backup inválida.');
   }
 
-  const validPhotos = Array.isArray(parsed.photos)
-    ? parsed.photos.filter(
-        (p) =>
-          p &&
-          typeof p.id === 'string' &&
-          p.id.length > 0 &&
-          p.envelope &&
-          typeof p.envelope.iv === 'string' &&
-          typeof p.envelope.ciphertext === 'string',
-      )
-    : [];
+  // Validate day and place keys against prototype pollution and malformed date keys
+  for (const keyName of Object.keys(data.days)) {
+    if (FORBIDDEN_KEYS.has(keyName) || !ISO_DATE_RE.test(keyName)) {
+      throw new Error('Chave de data inválida no backup.');
+    }
+    const day = data.days[keyName];
+    if (!isPlainRecord(day) || !Array.isArray(day.topics)) {
+      throw new Error('Registro de dia inválido no backup.');
+    }
+  }
+  for (const keyName of Object.keys(data.places)) {
+    if (FORBIDDEN_KEYS.has(keyName)) {
+      throw new Error('Chave de local inválida no backup.');
+    }
+    const place = data.places[keyName];
+    if (!isPlainRecord(place) || typeof place.id !== 'string' || typeof place.name !== 'string') {
+      throw new Error('Registro de local inválido no backup.');
+    }
+  }
+
+  // Verify every imported photo envelope decrypts cleanly with the backup key
+  const verifiedPhotos: Array<{ id: string; envelope: EncryptedEnvelope }> = [];
+  if (Array.isArray(parsed.photos)) {
+    for (const p of parsed.photos) {
+      if (
+        !isPlainRecord(p) ||
+        typeof p.id !== 'string' ||
+        p.id.length === 0 ||
+        FORBIDDEN_KEYS.has(p.id) ||
+        !isValidEnvelope(p.envelope)
+      ) {
+        continue;
+      }
+      await decryptJson<DecryptedPhoto>(key, p.envelope);
+      verifiedPhotos.push({
+        id: p.id,
+        envelope: {
+          v: 1,
+          iv: p.envelope.iv,
+          ciphertext: p.envelope.ciphertext,
+        },
+      });
+    }
+  }
+
+  const sanitizedMeta: VaultMeta = {
+    id: 'meta',
+    salt: saltStr,
+    iterations,
+    verifier: {
+      v: 1,
+      iv: verifier.iv,
+      ciphertext: verifier.ciphertext,
+    },
+  };
+  const sanitizedPayload: EncryptedEnvelope = {
+    v: 1,
+    iv: parsed.payload.iv,
+    ciphertext: parsed.payload.ciphertext,
+  };
 
   const db = await getDb();
-  await db.put(META_STORE, { ...parsed.meta, id: 'meta' });
-  await db.put(VAULT_STORE, { id: VAULT_RECORD_ID, envelope: parsed.payload });
-  for (const photo of validPhotos) {
-    await db.put(PHOTOS_STORE, photo);
+  const tx = db.transaction([META_STORE, VAULT_STORE, PHOTOS_STORE], 'readwrite');
+  await tx.objectStore(META_STORE).put(sanitizedMeta);
+  await tx.objectStore(VAULT_STORE).put({ id: VAULT_RECORD_ID, envelope: sanitizedPayload });
+  const photosStore = tx.objectStore(PHOTOS_STORE);
+  await photosStore.clear();
+  for (const photo of verifiedPhotos) {
+    await photosStore.put(photo);
   }
+  await tx.done;
 
   return { key, data };
 }
+
+export { MAX_BACKUP_BYTES };

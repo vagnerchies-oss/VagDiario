@@ -89,9 +89,13 @@ export function SettingsView({
   const handleFilePick = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setPendingRestoreJson(await file.text());
-    setBackupError(null);
-    setBackupMessage(null);
+    try {
+      setPendingRestoreJson(await file.text());
+      setBackupError(null);
+      setBackupMessage(null);
+    } catch {
+      setBackupError('Não foi possível ler o arquivo de backup.');
+    }
   };
 
   const handleRestoreSubmit = async (e: FormEvent) => {
@@ -207,6 +211,7 @@ export function SettingsView({
         <form onSubmit={handlePasswordSubmit} className="space-y-2.5">
           <input
             type="password"
+            autoComplete="current-password"
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
             placeholder="Senha atual"
@@ -214,6 +219,7 @@ export function SettingsView({
           />
           <input
             type="password"
+            autoComplete="new-password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             placeholder="Nova senha (mín. 8 caracteres)"

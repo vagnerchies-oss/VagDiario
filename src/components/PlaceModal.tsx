@@ -102,7 +102,9 @@ export function PlaceModal({
         setCoordNotice('Coordenadas preenchidas pelo OpenStreetMap.');
       }
     } catch {
-      await fallbackToGps();
+      setError(
+        'Não foi possível consultar o OpenStreetMap agora. Use "Obter GPS" se estiver no local ou cole o link do Google Maps.',
+      );
     } finally {
       setSearching(false);
     }

@@ -1,35 +1,56 @@
+import { isValidLatLng } from './mapsUrl';
+
 export interface NominatimResult {
   displayName: string;
   latitude: number;
   longitude: number;
 }
 
+const REQUEST_TIMEOUT_MS = 10_000;
+
 export async function searchPlaceCoordinates(query: string): Promise<NominatimResult[]> {
   const trimmed = query.trim();
   if (!trimmed) return [];
 
-  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q=${encodeURIComponent(trimmed)}`;
-  const response = await fetch(url, {
-    headers: {
-      Accept: 'application/json',
-    },
-  });
+  const controller = new AbortController();
+  const timeoutId = globalThis.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
-  if (!response.ok) {
-    throw new Error('Falha ao buscar localização no OpenStreetMap.');
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q=${encodeURIComponent(trimmed)}`;
+    const response = await fetch(url, {
+      headers: {
+        Accept: 'application/json',
+      },
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      throw new Error('Falha ao buscar localização no OpenStreetMap.');
+    }
+
+    const items: unknown = await response.json();
+    if (!Array.isArray(items)) {
+      return [];
+    }
+
+    const results: NominatimResult[] = [];
+    for (const item of items) {
+      if (!item || typeof item !== 'object') continue;
+      const rec = item as Record<string, unknown>;
+      if (typeof rec.display_name !== 'string') continue;
+      const latitude = Number.parseFloat(String(rec.lat));
+      const longitude = Number.parseFloat(String(rec.lon));
+      if (!isValidLatLng(latitude, longitude)) continue;
+      results.push({
+        displayName: rec.display_name,
+        latitude,
+        longitude,
+      });
+    }
+    return results;
+  } finally {
+    globalThis.clearTimeout(timeoutId);
   }
-
-  const items = (await response.json()) as Array<{
-    display_name: string;
-    lat: string;
-    lon: string;
-  }>;
-
-  return items.map((item) => ({
-    displayName: item.display_name,
-    latitude: Number.parseFloat(item.lat),
-    longitude: Number.parseFloat(item.lon),
-  }));
 }
 
 export async function getCurrentGpsCoordinates(): Promise<{

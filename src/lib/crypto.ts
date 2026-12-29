@@ -1,7 +1,11 @@
 import type { EncryptedEnvelope } from '../types/diary';
 
-const PBKDF2_ITERATIONS = 120_000;
+const PBKDF2_ITERATIONS = 600_000;
 const VERIFIER_PLAINTEXT = 'VAGDIARIO_VERIFIER_V1';
+
+function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  return bytes.slice().buffer;
+}
 
 function toBase64(bytes: Uint8Array): string {
   let binary = '';
@@ -41,7 +45,7 @@ export async function deriveKey(
   return crypto.subtle.deriveKey(
     {
       name: 'PBKDF2',
-      salt: salt.buffer as ArrayBuffer,
+      salt: toArrayBuffer(salt),
       iterations,
       hash: 'SHA-256',
     },
@@ -56,7 +60,7 @@ export async function encryptJson<T>(key: CryptoKey, data: T): Promise<Encrypted
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const encoded = new TextEncoder().encode(JSON.stringify(data));
   const encryptedBuffer = await crypto.subtle.encrypt(
-    { name: 'AES-GCM', iv: iv.buffer as ArrayBuffer },
+    { name: 'AES-GCM', iv: toArrayBuffer(iv) },
     key,
     encoded,
   );
@@ -69,12 +73,18 @@ export async function encryptJson<T>(key: CryptoKey, data: T): Promise<Encrypted
 }
 
 export async function decryptJson<T>(key: CryptoKey, envelope: EncryptedEnvelope): Promise<T> {
+  if (!envelope || envelope.v !== 1 || typeof envelope.iv !== 'string' || typeof envelope.ciphertext !== 'string') {
+    throw new Error('Envelope criptográfico inválido.');
+  }
   const iv = fromBase64(envelope.iv);
+  if (iv.byteLength !== 12) {
+    throw new Error('IV criptográfico inválido.');
+  }
   const ciphertext = fromBase64(envelope.ciphertext);
   const decryptedBuffer = await crypto.subtle.decrypt(
-    { name: 'AES-GCM', iv: iv.buffer as ArrayBuffer },
+    { name: 'AES-GCM', iv: toArrayBuffer(iv) },
     key,
-    ciphertext.buffer as ArrayBuffer,
+    toArrayBuffer(ciphertext),
   );
   const decoded = new TextDecoder().decode(decryptedBuffer);
   return JSON.parse(decoded) as T;

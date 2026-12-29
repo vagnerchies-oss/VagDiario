@@ -99,6 +99,7 @@ export function filterTimelineDays(
         const matchesDate = day.date.includes(filters.query!.trim());
         const matchesPlaceName = day.topics.some((t) =>
           [...t.restaurantIds, ...t.cityIds].some((id) => {
+            if (!Object.prototype.hasOwnProperty.call(vault.places, id)) return false;
             const place = vault.places[id];
             return place ? normalize(place.name).includes(normQuery) : false;
           }),
@@ -124,7 +125,7 @@ export function computeTimelineMetrics(
   for (const day of days) {
     for (const topic of day.topics) {
       for (const id of [...topic.restaurantIds, ...topic.cityIds]) {
-        if (!places[id]) continue;
+        if (!Object.prototype.hasOwnProperty.call(places, id) || !places[id]) continue;
         let set = placeDays.get(id);
         if (!set) {
           set = new Set<string>();
@@ -149,6 +150,7 @@ export function computeTimelineMetrics(
   const metrics: TimelineMetric[] = [];
 
   for (const [placeId, dates] of placeDays.entries()) {
+    if (!Object.prototype.hasOwnProperty.call(places, placeId)) continue;
     const place = places[placeId];
     if (!place) continue;
     const count = dates.size;

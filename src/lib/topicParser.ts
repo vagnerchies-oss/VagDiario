@@ -36,15 +36,19 @@ export interface TextSegment {
   kind: 'plain' | 'restaurant' | 'city';
 }
 
-export function tokenizeTextWithPlaces(
-  rawText: string,
-  places: Record<string, Place>,
-): TextSegment[] {
-  if (!rawText) return [];
+export interface PlaceTokenizer {
+  tokenize(rawText: string): TextSegment[];
+}
 
-  const allPlaces = Object.values(places).sort((a, b) => b.name.length - a.name.length);
+export function createPlaceTokenizer(places: Record<string, Place>): PlaceTokenizer {
+  const allPlaces = Object.values(places)
+    .filter((p) => p && typeof p.name === 'string' && p.name.trim().length > 0)
+    .sort((a, b) => b.name.length - a.name.length);
+
   if (allPlaces.length === 0) {
-    return [{ text: rawText, kind: 'plain' }];
+    return {
+      tokenize: (rawText: string) => (rawText ? [{ text: rawText, kind: 'plain' }] : []),
+    };
   }
 
   const placeTypeByKey = new Map<string, 'restaurant' | 'city'>();
@@ -59,34 +63,51 @@ export function tokenizeTextWithPlaces(
     }
   }
 
-  const combined = new RegExp(
-    `(^|\\s|[([{"'])(${patterns.join('|')})(?=$|\\s|[.,;:!?)\\]}"'])`,
-    'gi',
-  );
-
-  const segments: TextSegment[] = [];
-  let lastIndex = 0;
-  let match: RegExpExecArray | null;
-
-  while ((match = combined.exec(rawText)) !== null) {
-    const leading = match[1];
-    const mention = match[2];
-    const mentionStart = match.index + leading.length;
-
-    if (mentionStart > lastIndex) {
-      segments.push({ text: rawText.slice(lastIndex, mentionStart), kind: 'plain' });
-    }
-
-    const kind = placeTypeByKey.get(normalizeForMatch(mention)) ?? 'plain';
-    segments.push({ text: mention, kind });
-    lastIndex = mentionStart + mention.length;
+  if (patterns.length === 0) {
+    return {
+      tokenize: (rawText: string) => (rawText ? [{ text: rawText, kind: 'plain' }] : []),
+    };
   }
 
-  if (lastIndex < rawText.length) {
-    segments.push({ text: rawText.slice(lastIndex), kind: 'plain' });
-  }
+  const source = `(^|\\s|[([{"'])(${patterns.join('|')})(?=$|\\s|[.,;:!?)\\]}"'])`;
 
-  return segments;
+  return {
+    tokenize(rawText: string): TextSegment[] {
+      if (!rawText) return [];
+      const combined = new RegExp(source, 'gi');
+      const segments: TextSegment[] = [];
+      let lastIndex = 0;
+      let match: RegExpExecArray | null;
+
+      while ((match = combined.exec(rawText)) !== null) {
+        const leading = match[1];
+        const mention = match[2];
+        const mentionStart = match.index + leading.length;
+
+        if (mentionStart > lastIndex) {
+          segments.push({ text: rawText.slice(lastIndex, mentionStart), kind: 'plain' });
+        }
+
+        const kind = placeTypeByKey.get(normalizeForMatch(mention)) ?? 'plain';
+        segments.push({ text: mention, kind });
+        lastIndex = mentionStart + mention.length;
+      }
+
+      if (lastIndex < rawText.length) {
+        segments.push({ text: rawText.slice(lastIndex), kind: 'plain' });
+      }
+
+      return segments;
+    },
+  };
+}
+
+export function tokenizeTextWithPlaces(
+  rawText: string,
+  places: Record<string, Place>,
+): TextSegment[] {
+  if (!rawText) return [];
+  return createPlaceTokenizer(places).tokenize(rawText);
 }
 
 export function splitRawTextIntoTopicStrings(rawText: string): string[] {
@@ -169,31 +190,44 @@ export function ensureCompletedPlaces(
   return { places: nextPlaces, addedCount };
 }
 
+function compilePlaceMentionMatcher(places: Record<string, Place>) {
+  const allPlaces = Object.values(places)
+    .filter((p) => p && typeof p.name === 'string' && p.name.trim().length > 0)
+    .sort((a, b) => b.name.length - a.name.length);
+
+  const entries = allPlaces.map((place) => {
+    const prefix = place.type === 'restaurant' ? '@' : '#';
+    const target = normalizeForMatch(`${prefix}${place.name}`);
+    return {
+      place,
+      pattern: new RegExp(`(^|\\s|[([{"'])${escapeRegex(target)}(?=$|\\s|[.,;:!?)\\]}"'])`, 'i'),
+    };
+  });
+
+  return (topicText: string): { restaurantIds: string[]; cityIds: string[] } => {
+    const normalizedText = normalizeForMatch(topicText);
+    const restaurantIds: string[] = [];
+    const cityIds: string[] = [];
+
+    for (const { place, pattern } of entries) {
+      if (pattern.test(normalizedText)) {
+        if (place.type === 'restaurant' && !restaurantIds.includes(place.id)) {
+          restaurantIds.push(place.id);
+        } else if (place.type === 'city' && !cityIds.includes(place.id)) {
+          cityIds.push(place.id);
+        }
+      }
+    }
+
+    return { restaurantIds, cityIds };
+  };
+}
+
 export function extractMentionedPlaceIds(
   topicText: string,
   places: Record<string, Place>,
 ): { restaurantIds: string[]; cityIds: string[] } {
-  const normalizedText = normalizeForMatch(topicText);
-  const allPlaces = Object.values(places).sort((a, b) => b.name.length - a.name.length);
-
-  const restaurantIds: string[] = [];
-  const cityIds: string[] = [];
-
-  for (const place of allPlaces) {
-    const prefix = place.type === 'restaurant' ? '@' : '#';
-    const target = normalizeForMatch(`${prefix}${place.name}`);
-    const pattern = new RegExp(`(^|\\s|[([{"'])${escapeRegex(target)}(?=$|\\s|[.,;:!?)\\]}"'])`, 'i');
-
-    if (pattern.test(normalizedText)) {
-      if (place.type === 'restaurant' && !restaurantIds.includes(place.id)) {
-        restaurantIds.push(place.id);
-      } else if (place.type === 'city' && !cityIds.includes(place.id)) {
-        cityIds.push(place.id);
-      }
-    }
-  }
-
-  return { restaurantIds, cityIds };
+  return compilePlaceMentionMatcher(places)(topicText);
 }
 
 export function parseDayTopics(
@@ -204,10 +238,11 @@ export function parseDayTopics(
   nowIso = new Date().toISOString(),
 ): Topic[] {
   const lines = splitRawTextIntoTopicStrings(rawText);
+  const extractMentions = compilePlaceMentionMatcher(places);
 
   return lines.map((text, index) => {
     const previous = existingTopics[index];
-    const { restaurantIds, cityIds } = extractMentionedPlaceIds(text, places);
+    const { restaurantIds, cityIds } = extractMentions(text);
     const category = extractCategoryFromTopic(text);
 
     return {

@@ -69,23 +69,40 @@ export function App() {
       });
   }, []);
 
+  const clearPendingSave = useCallback(() => {
+    if (saveTimerRef.current !== null) {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+  }, []);
+
   const persistVault = useCallback(
     (nextVault: VaultData) => {
       if (!cryptoKey) return;
       setSaveStatus('saving');
-      if (saveTimerRef.current !== null) {
-        window.clearTimeout(saveTimerRef.current);
-      }
+      clearPendingSave();
       saveTimerRef.current = window.setTimeout(() => {
+        saveTimerRef.current = null;
         saveVault(cryptoKey, nextVault).finally(() => {
           setSaveStatus('saved');
         });
       }, 250);
     },
-    [cryptoKey],
+    [cryptoKey, clearPendingSave],
   );
 
+  const flushPendingSave = useCallback(async () => {
+    const hadPending = saveTimerRef.current !== null;
+    clearPendingSave();
+    if (hadPending && cryptoKey && vaultRef.current) {
+      setSaveStatus('saving');
+      await saveVault(cryptoKey, vaultRef.current);
+      setSaveStatus('saved');
+    }
+  }, [cryptoKey, clearPendingSave]);
+
   const handleCreateVault = async (password: string) => {
+    clearPendingSave();
     const { key, data } = await initializeVault(password);
     setCryptoKey(key);
     commitVault(data);
@@ -101,16 +118,23 @@ export function App() {
   };
 
   const handleRestoreBackup = async (backupJson: string, password: string) => {
+    clearPendingSave();
     const result = await importEncryptedBackup(backupJson, password);
     setCryptoKey(result.key);
     commitVault(result.data);
     setHasVault(true);
+    setPlaceModal({ open: false });
+    setDayPhotos([]);
   };
 
   const handleLock = useCallback(() => {
+    clearPendingSave();
     setCryptoKey(null);
     commitVault(null);
-  }, [commitVault]);
+    setPlaceModal({ open: false });
+    setDayPhotos([]);
+    setSaveStatus('saved');
+  }, [clearPendingSave, commitVault]);
 
   // Auto-lock after 2 minutes in background or 5 minutes of inactivity
   useEffect(() => {
@@ -122,6 +146,14 @@ export function App() {
     let idleTimer = window.setTimeout(() => {
       handleLock();
     }, IDLE_LOCK_MS);
+    let backgroundTimer: number | null = null;
+
+    const clearBackgroundTimer = () => {
+      if (backgroundTimer !== null) {
+        window.clearTimeout(backgroundTimer);
+        backgroundTimer = null;
+      }
+    };
 
     const resetIdle = () => {
       window.clearTimeout(idleTimer);
@@ -133,7 +165,12 @@ export function App() {
     const handleVisibility = () => {
       if (document.visibilityState === 'hidden') {
         hiddenAtRef.current = Date.now();
+        clearBackgroundTimer();
+        backgroundTimer = window.setTimeout(() => {
+          handleLock();
+        }, BACKGROUND_LOCK_MS);
       } else if (document.visibilityState === 'visible') {
+        clearBackgroundTimer();
         if (hiddenAtRef.current && Date.now() - hiddenAtRef.current >= BACKGROUND_LOCK_MS) {
           handleLock();
         }
@@ -148,6 +185,7 @@ export function App() {
 
     return () => {
       window.clearTimeout(idleTimer);
+      clearBackgroundTimer();
       window.removeEventListener('pointerdown', resetIdle);
       window.removeEventListener('keydown', resetIdle);
       document.removeEventListener('visibilitychange', handleVisibility);
@@ -176,15 +214,17 @@ export function App() {
   }, [cryptoKey, selectedDate, selectedPhotoIdsKey, vault]);
 
   const handleExportBackup = async (includePhotos = false): Promise<string> => {
-    const json = await exportEncryptedBackup(includePhotos);
-    if (vault && cryptoKey) {
+    await flushPendingSave();
+    const currentVault = vaultRef.current;
+    if (currentVault && cryptoKey) {
       const nextVault: VaultData = {
-        ...vault,
+        ...currentVault,
         lastBackupAt: new Date().toISOString(),
       };
-      setVault(nextVault);
+      commitVault(nextVault);
       await saveVault(cryptoKey, nextVault);
     }
+    const json = await exportEncryptedBackup(includePhotos);
     setReminderDismissed(false);
     return json;
   };
@@ -504,12 +544,13 @@ export function App() {
   };
 
   const handleDeletePlace = (placeId: string) => {
-    if (!vault) return;
+    const currentVault = vaultRef.current;
+    if (!currentVault) return;
     const nowIso = new Date().toISOString();
-    const nextPlaces = { ...vault.places };
+    const nextPlaces = { ...currentVault.places };
     delete nextPlaces[placeId];
 
-    const nextDays = { ...vault.days };
+    const nextDays = { ...currentVault.days };
     for (const [date, day] of Object.entries(nextDays)) {
       nextDays[date] = {
         ...day,
@@ -518,12 +559,12 @@ export function App() {
     }
 
     const nextVault: VaultData = {
-      ...vault,
+      ...currentVault,
       places: nextPlaces,
       days: nextDays,
       updatedAt: nowIso,
     };
-    setVault(nextVault);
+    commitVault(nextVault);
     persistVault(nextVault);
   };
 
@@ -531,41 +572,46 @@ export function App() {
     currentPassword: string,
     newPassword: string,
   ): Promise<boolean> => {
-    if (!vault) return false;
-    const newKey = await changeVaultPassword(currentPassword, newPassword, vault);
+    const currentVault = vaultRef.current;
+    if (!currentVault) return false;
+    clearPendingSave();
+    const newKey = await changeVaultPassword(currentPassword, newPassword, currentVault);
     if (!newKey) return false;
     setCryptoKey(newKey);
+    setSaveStatus('saved');
     return true;
   };
 
   const handleAddCategory = (label: string): boolean => {
-    if (!vault) return false;
-    const current = getActiveCategories(vault);
+    const currentVault = vaultRef.current;
+    if (!currentVault) return false;
+    const current = getActiveCategories(currentVault);
     const created = createCategoryItem(label, current);
     if (!created) return false;
 
     const nextVault: VaultData = {
-      ...vault,
+      ...currentVault,
       categories: [...current, created],
       updatedAt: new Date().toISOString(),
     };
-    setVault(nextVault);
+    commitVault(nextVault);
     persistVault(nextVault);
     return true;
   };
 
   const handleRemoveCategory = (categoryId: string) => {
-    if (!vault) return;
-    const current = getActiveCategories(vault);
+    const currentVault = vaultRef.current;
+    if (!currentVault) return;
+    const current = getActiveCategories(currentVault);
     const nextCategories = current.filter((c) => c.id !== categoryId);
 
     // Note: existing topics and photos retain their saved category as history.
     const nextVault: VaultData = {
-      ...vault,
+      ...currentVault,
       categories: nextCategories,
       updatedAt: new Date().toISOString(),
     };
-    setVault(nextVault);
+    commitVault(nextVault);
     persistVault(nextVault);
   };
 

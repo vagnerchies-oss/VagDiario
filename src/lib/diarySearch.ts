@@ -20,7 +20,8 @@ export function getFilledDaysSummary(vault: VaultData): SearchMatch[] {
     .filter(
       (day) =>
         day.topics.length > 0 ||
-        Boolean(day.learningOfTheDay && day.learningOfTheDay.trim().length > 0),
+        Boolean(day.learningOfTheDay && day.learningOfTheDay.trim().length > 0) ||
+        (day.photoIds?.length ?? 0) > 0,
     )
     .sort((a, b) => b.date.localeCompare(a.date))
     .map((day) => ({

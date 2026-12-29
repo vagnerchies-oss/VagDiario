@@ -31,11 +31,28 @@ export function estimateDataUrlBytes(dataUrl: string): number {
   return Math.floor((base64.length * 3) / 4);
 }
 
+const ALLOWED_IMAGE_MIME_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/heic',
+  'image/heif',
+]);
+const MAX_IMAGE_FILE_BYTES = 20 * 1024 * 1024; // 20 MB
+
 export async function compressImageFile(
   file: File,
   maxDimension = 1280,
   quality = 0.78,
 ): Promise<CompressedImage> {
+  if (file.type && !ALLOWED_IMAGE_MIME_TYPES.has(file.type.toLowerCase())) {
+    throw new Error('Formato de imagem não suportado. Use JPEG, PNG, WebP ou HEIC.');
+  }
+  if (file.size > MAX_IMAGE_FILE_BYTES) {
+    throw new Error('Imagem excede o limite de 20 MB.');
+  }
+  const safeMaxDimension = Math.min(4096, Math.max(64, Math.round(maxDimension)));
+
   const objectUrl = URL.createObjectURL(file);
   try {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -48,7 +65,7 @@ export async function compressImageFile(
     const target = calculateResizedDimensions(
       img.naturalWidth || img.width,
       img.naturalHeight || img.height,
-      maxDimension,
+      safeMaxDimension,
     );
 
     const canvas = document.createElement('canvas');

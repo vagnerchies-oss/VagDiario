@@ -32,6 +32,7 @@ export function bumpPlacesLastUsed(
 ): Record<string, Place> {
   let nextPlaces = places;
   for (const id of placeIds) {
+    if (!Object.prototype.hasOwnProperty.call(nextPlaces, id)) continue;
     const existing = nextPlaces[id];
     if (!existing || existing.lastUsedAt === nowIso) continue;
     if (nextPlaces === places) {

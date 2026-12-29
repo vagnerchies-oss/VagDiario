@@ -48,7 +48,8 @@ export function isValidLatLng(lat: number, lng: number): boolean {
 }
 
 export function buildGoogleMapsLink(lat: number, lng: number): string {
-  return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+  if (!isValidLatLng(lat, lng)) return '';
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(String(lat))},${encodeURIComponent(String(lng))}`;
 }
 
 export function sanitizeHttpUrl(url?: string): string | undefined {

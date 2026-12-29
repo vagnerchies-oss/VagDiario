@@ -1,5 +1,15 @@
 node_modules
 dist
 dist-ssr
+coverage
+*.tsbuildinfo
 *.local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+meudiario-*.json
+meudiario-*.csv
+meudiario-*.kml
 .DS_Store

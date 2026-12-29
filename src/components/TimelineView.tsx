@@ -111,7 +111,7 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
     const missingIds: string[] = [];
     for (const day of visibleDays) {
       for (const id of day.photoIds ?? []) {
-        if (!photosById[id] && !attemptedPhotoIds.has(id)) {
+        if (!Object.prototype.hasOwnProperty.call(photosById, id) && !attemptedPhotoIds.has(id)) {
           missingIds.push(id);
         }
       }
@@ -120,23 +120,32 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
     if (missingIds.length === 0) return;
 
     let cancelled = false;
-    loadEncryptedPhotosByIds(cryptoKey, missingIds).then((loaded) => {
-      if (cancelled) return;
-      setAttemptedPhotoIds((prev) => {
-        const next = new Set(prev);
-        for (const id of missingIds) next.add(id);
-        return next;
-      });
-      if (loaded.length > 0) {
-        setPhotosById((prev) => {
-          const next = { ...prev };
-          for (const p of loaded) {
-            next[p.id] = p;
-          }
+    loadEncryptedPhotosByIds(cryptoKey, missingIds)
+      .then((loaded) => {
+        if (cancelled) return;
+        setAttemptedPhotoIds((prev) => {
+          const next = new Set(prev);
+          for (const id of missingIds) next.add(id);
           return next;
         });
-      }
-    });
+        if (loaded.length > 0) {
+          setPhotosById((prev) => {
+            const next = { ...prev };
+            for (const p of loaded) {
+              next[p.id] = p;
+            }
+            return next;
+          });
+        }
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setAttemptedPhotoIds((prev) => {
+          const next = new Set(prev);
+          for (const id of missingIds) next.add(id);
+          return next;
+        });
+      });
 
     return () => {
       cancelled = true;

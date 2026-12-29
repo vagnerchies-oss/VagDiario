@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -8,7 +8,7 @@ import {
 import type { DayEntry, DecryptedPhoto, Place, PlaceType, VaultData } from '../types/diary';
 import { addDaysIso, formatDatePtBr, getTodayIso } from '../lib/dateUtils';
 import { getActiveCategories } from '../lib/categories';
-import { tokenizeTextWithPlaces } from '../lib/topicParser';
+import { createPlaceTokenizer } from '../lib/topicParser';
 import { HistoryAndSearchModal } from './HistoryAndSearchModal';
 import { CalendarModal } from './CalendarModal';
 import {
@@ -81,27 +81,43 @@ export function DiaryEditor({
   const [editPhotoNote, setEditPhotoNote] = useState('');
   const [pendingPhotos, setPendingPhotos] = useState<PendingPhotoItem[]>([]);
   const [pendingDeletePhoto, setPendingDeletePhoto] = useState<DecryptedPhoto | null>(null);
+  const activePreviewUrlsRef = useRef<string[]>([]);
+
+  const revokePreviewUrls = (urls: string[]) => {
+    for (const url of urls) {
+      URL.revokeObjectURL(url);
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      revokePreviewUrls(activePreviewUrlsRef.current);
+      activePreviewUrlsRef.current = [];
+    };
+  }, []);
 
   const handlePhotoInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (files && files.length > 0) {
+      revokePreviewUrls(activePreviewUrlsRef.current);
       const remaining = Math.max(0, 3 - photos.length);
       const selected = Array.from(files).slice(0, remaining);
-      setPendingPhotos(
-        selected.map((file) => ({
-          file,
-          previewUrl: URL.createObjectURL(file),
-          tag: '',
-          category: '',
-          note: '',
-        })),
-      );
+      const nextItems = selected.map((file) => ({
+        file,
+        previewUrl: URL.createObjectURL(file),
+        tag: '',
+        category: '',
+        note: '',
+      }));
+      activePreviewUrlsRef.current = nextItems.map((item) => item.previewUrl);
+      setPendingPhotos(nextItems);
     }
     e.target.value = '';
   };
 
   const closePendingPhotos = () => {
-    pendingPhotos.forEach((p) => URL.revokeObjectURL(p.previewUrl));
+    revokePreviewUrls(activePreviewUrlsRef.current);
+    activePreviewUrlsRef.current = [];
     setPendingPhotos([]);
   };
 
@@ -136,13 +152,14 @@ export function DiaryEditor({
       }),
     [vault.places],
   );
+  const placeTokenizer = useMemo(() => createPlaceTokenizer(vault.places), [vault.places]);
   const highlightedLines = useMemo(() => {
     if (!rawText) return [];
     return rawText.split('\n').map((line) => ({
       isTopic: line.trim().length > 0,
-      segments: tokenizeTextWithPlaces(line, vault.places),
+      segments: placeTokenizer.tokenize(line),
     }));
-  }, [rawText, vault.places]);
+  }, [rawText, placeTokenizer]);
 
   const renderPlaceTagPicker = (currentTag: string, onSelectTag: (tag: string) => void) => {
     const cleanQuery = currentTag.replace(/^[@#]/, '').trim().toLowerCase();
@@ -278,6 +295,7 @@ export function DiaryEditor({
       t.cityIds.forEach((id) => ids.add(id));
     }
     return Array.from(ids)
+      .filter((id) => Object.prototype.hasOwnProperty.call(vault.places, id))
       .map((id) => vault.places[id])
       .filter((p): p is Place => Boolean(p));
   }, [topics, vault.places]);

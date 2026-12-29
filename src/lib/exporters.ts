@@ -1,9 +1,17 @@
 import type { DecryptedPhoto, Place, Topic, VaultData } from '../types/diary';
-import { buildGoogleMapsLink } from './mapsUrl';
+import { buildGoogleMapsLink, isValidLatLng, sanitizeHttpUrl } from './mapsUrl';
 import { findPlaceIdByTag, getPlaceLastUsedTimestamp } from './placeUsage';
 
 function csvEscape(value: string | number | undefined | null): string {
-  const str = value === undefined || value === null ? '' : String(value);
+  if (typeof value === 'number') {
+    return String(value);
+  }
+  let str = value === undefined || value === null ? '' : String(value);
+  // Neutralize spreadsheet formula prefixes while preserving plain signed numbers / coordinate lists
+  const isNumericOrCoordList = /^-?\d+(?:\.\d+)?(?:;\s*-?\d+(?:\.\d+)?)*$/.test(str);
+  if (!isNumericOrCoordList && /^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
   if (/[",\r\n]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }
@@ -12,6 +20,8 @@ function csvEscape(value: string | number | undefined | null): string {
 
 function xmlEscape(value: string): string {
   return value
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -172,7 +182,10 @@ export function buildPlaceVisitSummaries(
 
 export function exportPlacesKml(vault: VaultData, photos: DecryptedPhoto[] = []): string {
   const summaries = buildPlaceVisitSummaries(vault, photos).filter(
-    (s) => typeof s.place.latitude === 'number' && typeof s.place.longitude === 'number',
+    (s) =>
+      typeof s.place.latitude === 'number' &&
+      typeof s.place.longitude === 'number' &&
+      isValidLatLng(s.place.latitude, s.place.longitude),
   );
 
   const placemarks = summaries
@@ -228,11 +241,13 @@ export function exportPlacesCsv(vault: VaultData, photos: DecryptedPhoto[] = [])
   const lines = [
     headers.join(','),
     ...summaries.map((s) => {
+      const hasCoords =
+        typeof s.place.latitude === 'number' &&
+        typeof s.place.longitude === 'number' &&
+        isValidLatLng(s.place.latitude, s.place.longitude);
       const mapsUrl =
-        s.place.googleMapsUrl ||
-        (typeof s.place.latitude === 'number' && typeof s.place.longitude === 'number'
-          ? buildGoogleMapsLink(s.place.latitude, s.place.longitude)
-          : '');
+        sanitizeHttpUrl(s.place.googleMapsUrl) ??
+        (hasCoords ? buildGoogleMapsLink(s.place.latitude!, s.place.longitude!) : '');
       return [
         csvEscape(s.place.id),
         csvEscape(s.place.name),
