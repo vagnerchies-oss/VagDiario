@@ -53,10 +53,10 @@ export function buildFlatTopicRows(vault: VaultData): FlatTopicExportRow[] {
 
     for (const topic of sortedTopics) {
       const restaurants = topic.restaurantIds
-        .map((id) => vault.places[id])
+        .map((id) => (Object.prototype.hasOwnProperty.call(vault.places, id) ? vault.places[id] : undefined))
         .filter((p): p is Place => Boolean(p));
       const cities = topic.cityIds
-        .map((id) => vault.places[id])
+        .map((id) => (Object.prototype.hasOwnProperty.call(vault.places, id) ? vault.places[id] : undefined))
         .filter((p): p is Place => Boolean(p));
 
       const linkedPlaces = [...restaurants, ...cities];

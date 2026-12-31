@@ -502,7 +502,9 @@ export function TimelineView({ vault, cryptoKey, onOpenDate }: TimelineViewProps
                       }`}
                     >
                       {dayPhotoIds.map((photoId) => {
-                        const photo = photosById[photoId];
+                        const photo = Object.prototype.hasOwnProperty.call(photosById, photoId)
+                          ? photosById[photoId]
+                          : undefined;
                         if (!photo) {
                           return (
                             <div

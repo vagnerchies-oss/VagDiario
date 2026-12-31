@@ -8,6 +8,7 @@ import {
 import type { DayEntry, DecryptedPhoto, Place, PlaceType, VaultData } from '../types/diary';
 import { addDaysIso, formatDatePtBr, getTodayIso } from '../lib/dateUtils';
 import { getActiveCategories } from '../lib/categories';
+import { ALLOWED_IMAGE_MIME_TYPES, MAX_IMAGE_FILE_BYTES } from '../lib/imageCompression';
 import { createPlaceTokenizer } from '../lib/topicParser';
 import { HistoryAndSearchModal } from './HistoryAndSearchModal';
 import { CalendarModal } from './CalendarModal';
@@ -80,6 +81,7 @@ export function DiaryEditor({
   const [editPhotoCategory, setEditPhotoCategory] = useState('');
   const [editPhotoNote, setEditPhotoNote] = useState('');
   const [pendingPhotos, setPendingPhotos] = useState<PendingPhotoItem[]>([]);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const [pendingDeletePhoto, setPendingDeletePhoto] = useState<DecryptedPhoto | null>(null);
   const activePreviewUrlsRef = useRef<string[]>([]);
 
@@ -99,18 +101,33 @@ export function DiaryEditor({
   const handlePhotoInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (files && files.length > 0) {
-      revokePreviewUrls(activePreviewUrlsRef.current);
+      setPhotoError(null);
       const remaining = Math.max(0, 3 - photos.length);
       const selected = Array.from(files).slice(0, remaining);
-      const nextItems = selected.map((file) => ({
-        file,
-        previewUrl: URL.createObjectURL(file),
-        tag: '',
-        category: '',
-        note: '',
-      }));
-      activePreviewUrlsRef.current = nextItems.map((item) => item.previewUrl);
-      setPendingPhotos(nextItems);
+      const validFiles: File[] = [];
+      for (const file of selected) {
+        if (file.type && !ALLOWED_IMAGE_MIME_TYPES.has(file.type.toLowerCase())) {
+          setPhotoError('Formato de imagem não suportado. Use JPEG, PNG, WebP ou HEIC.');
+          continue;
+        }
+        if (file.size > MAX_IMAGE_FILE_BYTES) {
+          setPhotoError('Cada foto deve ter no máximo 20 MB.');
+          continue;
+        }
+        validFiles.push(file);
+      }
+      if (validFiles.length > 0) {
+        revokePreviewUrls(activePreviewUrlsRef.current);
+        const nextItems = validFiles.map((file) => ({
+          file,
+          previewUrl: URL.createObjectURL(file),
+          tag: '',
+          category: '',
+          note: '',
+        }));
+        activePreviewUrlsRef.current = nextItems.map((item) => item.previewUrl);
+        setPendingPhotos(nextItems);
+      }
     }
     e.target.value = '';
   };
@@ -119,20 +136,26 @@ export function DiaryEditor({
     revokePreviewUrls(activePreviewUrlsRef.current);
     activePreviewUrlsRef.current = [];
     setPendingPhotos([]);
+    setPhotoError(null);
   };
 
   const handleConfirmAttachPhotos = async () => {
     if (pendingPhotos.length === 0) return;
-    await onAttachPhotos(
-      selectedDate,
-      pendingPhotos.map((p) => ({
-        file: p.file,
-        note: p.note,
-        tag: p.tag,
-        category: p.category,
-      })),
-    );
-    closePendingPhotos();
+    setPhotoError(null);
+    try {
+      await onAttachPhotos(
+        selectedDate,
+        pendingPhotos.map((p) => ({
+          file: p.file,
+          note: p.note,
+          tag: p.tag,
+          category: p.category,
+        })),
+      );
+      closePendingPhotos();
+    } catch (err) {
+      setPhotoError(err instanceof Error ? err.message : 'Erro ao salvar foto(s).');
+    }
   };
 
   const dayEntry: DayEntry | undefined = vault.days[selectedDate];
@@ -550,6 +573,10 @@ export function DiaryEditor({
           />
         </div>
 
+        {photoError && pendingPhotos.length === 0 && (
+          <p className="shrink-0 text-xs text-rose-400 px-1">{photoError}</p>
+        )}
+
         {photos.length > 0 && (
           <div className="shrink-0 flex items-center gap-2 overflow-x-auto pt-0.5">
             {photos.map((photo) => (
@@ -723,6 +750,8 @@ export function DiaryEditor({
                 </div>
               ))}
             </div>
+
+            {photoError && <p className="text-xs text-rose-400">{photoError}</p>}
 
             <div className="flex gap-2 pt-1">
               <button

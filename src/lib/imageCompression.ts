@@ -31,14 +31,14 @@ export function estimateDataUrlBytes(dataUrl: string): number {
   return Math.floor((base64.length * 3) / 4);
 }
 
-const ALLOWED_IMAGE_MIME_TYPES = new Set([
+export const ALLOWED_IMAGE_MIME_TYPES = new Set([
   'image/jpeg',
   'image/png',
   'image/webp',
   'image/heic',
   'image/heif',
 ]);
-const MAX_IMAGE_FILE_BYTES = 20 * 1024 * 1024; // 20 MB
+export const MAX_IMAGE_FILE_BYTES = 20 * 1024 * 1024; // 20 MB
 
 export async function compressImageFile(
   file: File,

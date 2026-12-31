@@ -58,6 +58,7 @@ export function App() {
 
   const saveTimerRef = useRef<number | null>(null);
   const hiddenAtRef = useRef<number | null>(null);
+  const changingPasswordRef = useRef(false);
 
   useEffect(() => {
     hasExistingVault()
@@ -266,7 +267,8 @@ export function App() {
         newPhotos.push(photo);
       }
 
-      const latestVault = vaultRef.current ?? currentVault;
+      const latestVault = vaultRef.current;
+      if (!latestVault) return;
       const latestDay = latestVault.days[date];
       const latestIds = latestDay?.photoIds ?? [];
 
@@ -573,13 +575,18 @@ export function App() {
     newPassword: string,
   ): Promise<boolean> => {
     const currentVault = vaultRef.current;
-    if (!currentVault) return false;
+    if (!currentVault || changingPasswordRef.current) return false;
+    changingPasswordRef.current = true;
     clearPendingSave();
-    const newKey = await changeVaultPassword(currentPassword, newPassword, currentVault);
-    if (!newKey) return false;
-    setCryptoKey(newKey);
-    setSaveStatus('saved');
-    return true;
+    try {
+      const newKey = await changeVaultPassword(currentPassword, newPassword, currentVault);
+      if (!newKey || !vaultRef.current) return false;
+      setCryptoKey(newKey);
+      setSaveStatus('saved');
+      return true;
+    } finally {
+      changingPasswordRef.current = false;
+    }
   };
 
   const handleAddCategory = (label: string): boolean => {

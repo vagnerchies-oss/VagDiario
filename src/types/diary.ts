@@ -63,7 +63,7 @@ export interface VaultData {
 }
 
 export interface EncryptedEnvelope {
-  v: 1;
+  v: 1 | 2;
   iv: string; // base64
   ciphertext: string; // base64
 }

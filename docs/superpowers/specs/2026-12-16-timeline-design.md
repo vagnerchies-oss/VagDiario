@@ -26,4 +26,4 @@
   - **Cabeçalho:** data formatada, badges de categorias e `@Locais` do dia, e botão **"Editar"** (abre a data direto na aba `Diário`).
   - **Tópicos:** lista dos tópicos do dia com destaque visual nas tags `@Local`.
   - **Aprendizado do Dia:** bloco em destaque quando preenchido.
-  - **Fotos do dia:** carregadas sob demanda do IndexedDB (`loadEncryptedPhotosByIds`) apenas para os cards visíveis, exibindo `TAG`, `Categoria` e `Observação` e abrindo em tela cheia ao tocar.
+  - **Fotos do dia:** carregadas sob demanda do IndexedDB (`loadEncryptedPhotosByIds`) apenas para os cards visíveis, exibindo `TAG`, `Categoria` e `Observação` e abrindo em tela cheia ao tocar. IDs já tentados/ausentes são rastreados (`attemptedPhotoIds`) para evitar placeholders presos e cards em branco após exclusão.

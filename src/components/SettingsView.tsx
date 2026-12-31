@@ -4,6 +4,7 @@ import type { QuickCategory, VaultData } from '../types/diary';
 import { downloadTextFile } from '../lib/download';
 import { getTodayIso } from '../lib/dateUtils';
 import { getActiveCategories } from '../lib/categories';
+import { MAX_BACKUP_BYTES } from '../lib/storage';
 
 interface SettingsViewProps {
   vault: VaultData;
@@ -26,10 +27,12 @@ export function SettingsView({
 }: SettingsViewProps) {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [pwdLoading, setPwdLoading] = useState(false);
   const [pwdMessage, setPwdMessage] = useState<string | null>(null);
   const [pwdError, setPwdError] = useState<string | null>(null);
 
   const [restorePassword, setRestorePassword] = useState('');
+  const [restoreLoading, setRestoreLoading] = useState(false);
   const [pendingRestoreJson, setPendingRestoreJson] = useState<string | null>(null);
   const [backupMessage, setBackupMessage] = useState<string | null>(null);
   const [backupError, setBackupError] = useState<string | null>(null);
@@ -51,6 +54,7 @@ export function SettingsView({
 
   const handlePasswordSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (pwdLoading) return;
     setPwdMessage(null);
     setPwdError(null);
 
@@ -59,15 +63,22 @@ export function SettingsView({
       return;
     }
 
-    const ok = await onChangePassword(currentPassword, newPassword);
-    if (!ok) {
-      setPwdError('Senha atual incorreta.');
-      return;
-    }
+    setPwdLoading(true);
+    try {
+      const ok = await onChangePassword(currentPassword, newPassword);
+      if (!ok) {
+        setPwdError('Senha atual incorreta.');
+        return;
+      }
 
-    setCurrentPassword('');
-    setNewPassword('');
-    setPwdMessage('Senha alterada e cofre recriptografado.');
+      setCurrentPassword('');
+      setNewPassword('');
+      setPwdMessage('Senha alterada e cofre recriptografado.');
+    } catch (err) {
+      setPwdError(err instanceof Error ? err.message : 'Erro ao atualizar a senha.');
+    } finally {
+      setPwdLoading(false);
+    }
   };
 
   const handleExportBackupClick = async () => {
@@ -89,6 +100,11 @@ export function SettingsView({
   const handleFilePick = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > MAX_BACKUP_BYTES) {
+      setBackupError('Arquivo de backup excede o limite permitido (50 MB).');
+      e.target.value = '';
+      return;
+    }
     try {
       setPendingRestoreJson(await file.text());
       setBackupError(null);
@@ -100,8 +116,9 @@ export function SettingsView({
 
   const handleRestoreSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!pendingRestoreJson) return;
+    if (!pendingRestoreJson || restoreLoading) return;
     setBackupError(null);
+    setRestoreLoading(true);
     try {
       await onImportBackup(pendingRestoreJson, restorePassword);
       setPendingRestoreJson(null);
@@ -109,6 +126,8 @@ export function SettingsView({
       setBackupMessage('Backup restaurado com sucesso.');
     } catch (err) {
       setBackupError(err instanceof Error ? err.message : 'Erro ao restaurar backup.');
+    } finally {
+      setRestoreLoading(false);
     }
   };
 
@@ -190,9 +209,10 @@ export function SettingsView({
               </button>
               <button
                 type="submit"
-                className="flex-1 py-2 rounded-xl bg-violet-400 text-[#1e1f26] text-xs font-semibold"
+                disabled={restoreLoading}
+                className="flex-1 py-2 rounded-xl bg-violet-400 text-[#1e1f26] text-xs font-semibold disabled:opacity-60"
               >
-                Confirmar Restauração
+                {restoreLoading ? 'Restaurando...' : 'Confirmar Restauração'}
               </button>
             </div>
           </form>
@@ -229,9 +249,10 @@ export function SettingsView({
           {pwdError && <p className="text-xs text-rose-400">{pwdError}</p>}
           <button
             type="submit"
-            className="w-full py-2.5 rounded-2xl bg-[#2f313a] hover:bg-[#383b46] border border-white/[0.10] text-xs font-semibold text-zinc-100 active:scale-[0.99] transition"
+            disabled={pwdLoading}
+            className="w-full py-2.5 rounded-2xl bg-[#2f313a] hover:bg-[#383b46] border border-white/[0.10] text-xs font-semibold text-zinc-100 active:scale-[0.99] transition disabled:opacity-60"
           >
-            Atualizar Senha
+            {pwdLoading ? 'Atualizando...' : 'Atualizar Senha'}
           </button>
         </form>
       </section>

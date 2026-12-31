@@ -146,4 +146,20 @@ Além do escopo inicial, foram incorporadas as seguintes evoluções:
 - **Fotos e Coordenadas:** suporte a `TAG (@Local)`, `Categoria` e `Observação` por foto; busca de coordenadas via **OpenStreetMap** quando online e **GPS do celular** (`navigator.geolocation`) como fallback offline.
 - **Timeline e Calendário:** aba dedicada **Timeline** com filtros `Com Fotos` e `Com Aprendizado` ativos por padrão e `Com Categoria` opcional, intervalo de datas (`De`/`Até`) via calendário visual com destaque nos dias preenchidos, e seção **Lembranças** (*1–5 anos*, *6 meses*, *1 mês* atrás para dias com foto ou aprendizado).
 
+---
+
+## 9. Evoluções de Segurança (v1.3)
+
+- **Criptografia e Armazenamento:** elevação de PBKDF2 para `600.000` iterações (SHA-256), vinculação de contexto (`AAD` v2) no AES-256-GCM para verificador, cofre e fotos, transações atômicas no IndexedDB e upgrade automático de backups legados durante a restauração.
+- **Validação de Backups e Fotos:** checagem de tamanho antes da leitura (`50 MB` para backup JSON, `20 MB` e allowlist de MIME por foto), validação estrita de tópicos/categorias/fotos descriptografadas, proteção contra chaves de prototype (`__proto__`/`constructor`) e guards contra submissões concorrentes ou commits pós-bloqueio.
+- **Exportações e CI/CD:** neutralização de injeção de fórmulas em CSV preservando coordenadas numéricas, sanitização de URLs/coordenadas no CSV e KML, aviso explícito de exportação em texto claro, e workflow do GitHub Actions com permissões mínimas no job `deploy` e actions fixadas por commit SHA.
+
+---
+
+## 10. Evoluções Recentes (v1.4)
+
+- **Fotos e Timeline:** modal de confirmação antes de excluir foto no editor (`DiaryEditor`), sincronização de `handleAttachPhotos`/`handleDeletePhoto` via `vaultRef` (`commitVault`) e rastreamento de `attemptedPhotoIds` na **Timeline** para nunca exibir cards em branco após exclusão da última foto do dia.
+- **Lugares (ordenação e fotos):** campo opcional `lastUsedAt` em `Place` (atualizado a cada uso da TAG em tópicos novos/editados, fotos ou criação do local), ordenação automática em **Locais Cadastrados** (e no seletor de TAGs das fotos) do mais recentemente utilizado para o mais antigo, e contabilização de fotos vinculadas via `photo.tag` em `buildPlaceVisitSummaries`, `exportPlacesKml` e `exportPlacesCsv` (com carregamento das fotos criptografadas em `ReportsAndPlacesView`).
+- **Repositório e Stack:** `.agents/` adicionado ao `.gitignore` para manter skills apenas localmente; criado `src/vite-env.d.ts` (`/// <reference types="vite/client" />`); dependências atualizadas para **Vite 8**, **`vite-plugin-pwa` 2**, **`@vitejs/plugin-react` 6**, **TypeScript 7**, **Vitest 5**, **`jsdom` 31**, **`@testing-library/jest-dom` 8** e **`lucide-react` 1** (com `overrides` para `glob`, `minimatch` e `@babel/plugin-transform-runtime` em `package.json` por compatibilidade com `workbox-build@7.4.1`).
+
 

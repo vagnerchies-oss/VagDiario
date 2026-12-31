@@ -181,10 +181,6 @@ export function ReportsAndPlacesView({
           </button>
         </div>
 
-        <p className="text-[11px] text-amber-300/90 leading-relaxed">
-          Aviso: os arquivos exportados abaixo (CSV, JSON e KML) ficam em <strong>texto claro (sem criptografia)</strong>, incluindo registros e coordenadas GPS.
-        </p>
-
         <p className="text-[11px] text-zinc-400 leading-relaxed">
           Para ver todos os pontos agrupados e timeline no Google Maps, importe o arquivo{' '}
           <strong className="text-zinc-200">.kml</strong> ou{' '}

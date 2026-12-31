@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Lock, ShieldCheck, Upload } from 'lucide-react';
+import { MAX_BACKUP_BYTES } from '../lib/storage';
 
 interface LockScreenProps {
   hasVault: boolean;
@@ -86,6 +87,11 @@ export function LockScreen({
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > MAX_BACKUP_BYTES) {
+      setError('Arquivo de backup excede o limite permitido (50 MB).');
+      e.target.value = '';
+      return;
+    }
     try {
       const text = await file.text();
       setPendingBackupJson(text);
