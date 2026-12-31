@@ -103,8 +103,11 @@ export function LockScreen({
 
   return (
     <div className="min-h-screen bg-[#1e1f26] text-zinc-100 flex flex-col justify-center px-5 py-8">
-      <div className="animate-app-enter w-full max-w-sm mx-auto bg-[#262830]/90 backdrop-blur-xl border border-white/10 rounded-3xl p-6 shadow-2xl">
-        <div className="flex items-center gap-3.5 mb-6">
+      <div className="relative animate-app-enter w-full max-w-sm mx-auto bg-[#262830]/90 backdrop-blur-xl border border-white/10 rounded-3xl p-6 shadow-2xl">
+        <span className="absolute top-4 right-5 text-[10px] font-medium text-zinc-400 tabular-nums">
+          v{__APP_VERSION__}
+        </span>
+        <div className="flex items-center gap-3.5 mb-6 pr-12">
           <div className="w-12 h-12 rounded-2xl bg-violet-400/15 border border-violet-400/30 flex items-center justify-center text-violet-300">
             {hasVault ? <Lock className="w-5 h-5" /> : <ShieldCheck className="w-5 h-5" />}
           </div>
