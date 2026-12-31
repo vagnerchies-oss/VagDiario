@@ -241,8 +241,11 @@ export async function deleteEncryptedPhoto(id: string): Promise<void> {
   await db.delete(PHOTOS_STORE, id);
 }
 
+export const BACKUP_FORMAT = 'meudiario-backup' as const;
+export const LEGACY_BACKUP_FORMAT = 'vagdiario-backup' as const;
+
 export interface EncryptedBackupFile {
-  format: 'vagdiario-backup';
+  format: typeof BACKUP_FORMAT | typeof LEGACY_BACKUP_FORMAT;
   version: 1;
   exportedAt: string;
   meta: VaultMeta;
@@ -262,7 +265,7 @@ export async function exportEncryptedBackup(includePhotos = false): Promise<stri
   const photos = includePhotos ? await db.getAll(PHOTOS_STORE) : undefined;
 
   const backup: EncryptedBackupFile = {
-    format: 'vagdiario-backup',
+    format: BACKUP_FORMAT,
     version: 1,
     exportedAt: new Date().toISOString(),
     meta,
@@ -283,7 +286,7 @@ export async function importEncryptedBackup(
 
   const parsed = JSON.parse(backupJson) as EncryptedBackupFile;
   if (
-    parsed?.format !== 'vagdiario-backup' ||
+    (parsed?.format !== BACKUP_FORMAT && parsed?.format !== LEGACY_BACKUP_FORMAT) ||
     parsed?.version !== 1 ||
     !isPlainRecord(parsed.meta) ||
     !isValidEnvelope(parsed.payload)
